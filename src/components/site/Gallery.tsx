@@ -18,8 +18,8 @@ const photos = [
   { src: framePhoto.url, alt: "Back to school celebration", w: 715, h: 950, span: "row-span-2" },
   { src: readingPhoto, alt: "Learners reading together outdoors", w: 1024, h: 768, span: "" },
   { src: prayerPhoto.url, alt: "Morning prayer in the classroom", w: 715, h: 536, span: "" },
-  { src: meetingPhoto.url, alt: "Teacher meeting with a parent", w: 715, h: 950, span: "row-span-2" },
-  { src: sportsPhoto, alt: "Football on the school field", w: 1024, h: 768, span: "col-span-2 md:col-span-1" },
+  { src: meetingPhoto.url, alt: "Teacher meeting with a parent", w: 715, h: 950, span: "" },
+  { src: sportsPhoto, alt: "Football on the school field", w: 1024, h: 768, span: "md:col-span-2" },
 ];
 
 export function Gallery() {

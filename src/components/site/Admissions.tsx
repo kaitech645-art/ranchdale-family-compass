@@ -143,21 +143,21 @@ export function Fees() {
 
         <Reveal className="overflow-hidden rounded-3xl border border-border bg-background shadow-soft">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[30rem] text-left text-sm sm:text-base">
+            <table className="w-full text-left text-sm sm:text-base">
               <caption className="sr-only">School fees per term</caption>
               <thead className="bg-ink text-ink-foreground">
                 <tr>
-                  <th scope="col" className="px-5 py-4 font-display font-bold">Level</th>
-                  <th scope="col" className="px-5 py-4 font-display font-bold">Tuition / term</th>
-                  <th scope="col" className="px-5 py-4 font-display font-bold">Registration</th>
+                  <th scope="col" className="px-3 py-3 font-display font-bold sm:px-5 sm:py-4">Level</th>
+                  <th scope="col" className="px-3 py-3 font-display font-bold sm:px-5 sm:py-4">Tuition / term</th>
+                  <th scope="col" className="px-3 py-3 font-display font-bold sm:px-5 sm:py-4">Registration</th>
                 </tr>
               </thead>
               <tbody>
                 {fees.map((f) => (
                   <tr key={f.level} className="border-t border-border odd:bg-muted/50">
-                    <th scope="row" className="px-5 py-4 font-semibold">{f.level}</th>
-                    <td className="px-5 py-4 font-bold text-primary-deep">{f.tuition}</td>
-                    <td className="px-5 py-4 text-muted-foreground">{f.registration}</td>
+                    <th scope="row" className="px-3 py-3 font-semibold sm:px-5 sm:py-4">{f.level}</th>
+                    <td className="whitespace-nowrap px-3 py-3 font-bold text-primary-deep sm:px-5 sm:py-4">{f.tuition}</td>
+                    <td className="whitespace-nowrap px-3 py-3 text-muted-foreground sm:px-5 sm:py-4">{f.registration}</td>
                   </tr>
                 ))}
               </tbody>
