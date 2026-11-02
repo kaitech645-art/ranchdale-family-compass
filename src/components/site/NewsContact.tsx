@@ -60,7 +60,7 @@ export function Testimonials() {
     <section className="relative overflow-hidden py-20 sm:py-28" aria-labelledby="testimonials-title">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <Reveal className="mx-auto mb-10 max-w-2xl text-center">
-          <p className="text-eyebrow text-primary-deep">Parent voices</p>
+          <p className="eyebrow text-primary-deep">Parent voices</p>
           <h2 id="testimonials-title" className="mt-3 text-3xl font-bold sm:text-4xl md:text-5xl">
             Trusted by Ranchdale families
           </h2>

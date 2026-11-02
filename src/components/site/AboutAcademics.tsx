@@ -126,7 +126,7 @@ export function Academics() {
                 <div className={`grid h-14 w-14 place-items-center rounded-2xl ${levelTints[i % 3]}`}>
                   <Icon className="h-7 w-7" />
                 </div>
-                <p className="mt-5 text-eyebrow text-gold">{a.ages}</p>
+                <p className="mt-5 eyebrow text-gold">{a.ages}</p>
                 <h3 className="mt-1 text-2xl font-bold">{a.level}</h3>
                 <p className="mt-3 leading-relaxed text-muted-foreground">{a.text}</p>
                 <span className="absolute -bottom-10 -right-10 h-28 w-28 rounded-full bg-globe-lines opacity-60 transition-transform duration-500 group-hover:scale-125" />
@@ -162,7 +162,7 @@ export function WhyRanchdale() {
             </>
           }
         />
-        <ul className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           {whyUs.map((w, i) => {
             const Icon = whyIcons[w.icon];
             return (
@@ -170,12 +170,12 @@ export function WhyRanchdale() {
                 as="li"
                 delay={i * 70}
                 key={w.title}
-                className="rounded-3xl border border-ink-line bg-ink-line/30 p-5 transition-colors hover:border-gold/60 sm:p-6"
+                className="rounded-3xl border border-ink-line bg-ink-line/30 p-4 transition-colors hover:border-gold/60 sm:p-6"
               >
                 <div className="grid h-12 w-12 place-items-center rounded-2xl bg-warm-gradient text-accent-foreground">
                   <Icon className="h-6 w-6" />
                 </div>
-                <h3 className="mt-4 text-lg font-bold text-ink-foreground sm:text-xl">{w.title}</h3>
+                <h3 className="mt-4 text-base font-bold leading-snug text-ink-foreground sm:text-xl">{w.title}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{w.text}</p>
               </Reveal>
             );

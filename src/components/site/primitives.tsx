@@ -63,7 +63,7 @@ export function SectionHeading({
 }) {
   return (
     <Reveal className={cn("mb-10 max-w-2xl", align === "center" && "mx-auto text-center")}>
-      <p className={cn("text-eyebrow", tone === "dark" ? "text-gold" : "text-primary-deep")}>
+      <p className={cn("eyebrow", tone === "dark" ? "text-gold" : "text-primary-deep")}>
         {eyebrow}
       </p>
       <h2

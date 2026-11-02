@@ -168,7 +168,7 @@ export function Fees() {
         <div className="mt-8 grid gap-3 sm:grid-cols-3">
           {terms.map((t, i) => (
             <Reveal key={t.term} delay={i * 80} className="rounded-2xl border border-gold/40 bg-gold-soft/60 p-5">
-              <p className="text-eyebrow text-secondary-foreground">{t.term}</p>
+              <p className="eyebrow text-secondary-foreground">{t.term}</p>
               <p className="mt-1 font-display text-lg font-bold">{t.dates}</p>
             </Reveal>
           ))}

@@ -196,7 +196,7 @@
   background-image: var(--gradient-leaf);
 }
 
-@utility text-eyebrow {
+@utility eyebrow {
   font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 700;
