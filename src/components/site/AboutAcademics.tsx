@@ -97,7 +97,7 @@ export function About() {
   );
 }
 
-const levelIcons = [Baby, School, GraduationCap];
+const levelIcons = [Baby, School, GraduationCap] as const;
 const levelTints = [
   "bg-accent-soft text-accent-deep",
   "bg-primary-soft text-primary-deep",
@@ -115,7 +115,7 @@ export function Academics() {
         />
         <div className="grid gap-5 md:grid-cols-3">
           {academics.map((a, i) => {
-            const Icon = levelIcons[i % levelIcons.length];
+            const Icon = levelIcons[i % 3] ?? School;
             return (
               <Reveal
                 as="article"
