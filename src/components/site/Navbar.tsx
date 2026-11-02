@@ -90,7 +90,7 @@ export function Navbar() {
           open ? "max-h-[calc(100dvh-4rem)]" : "max-h-0 border-transparent",
         )}
       >
-        <ul className="flex flex-col gap-1 px-4 py-4">
+        <ul className="flex flex-col gap-1 px-4 pb-6 pt-4">
           {navLinks.map((l) => (
             <li key={l.id}>
               <a
