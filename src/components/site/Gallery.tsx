@@ -6,7 +6,7 @@ import prayerPhoto from "@/assets/morning-prayer-classroom.jpg.asset.json";
 import meetingPhoto from "@/assets/parent-teacher-meeting.jpg.asset.json";
 import writingPhoto from "@/assets/pupils-writing-classroom.jpg.asset.json";
 import readingPhoto from "@/assets/gallery-reading.jpg";
-import sportsPhoto from "@/assets/gallery-sports.jpg";
+import playgroundPhoto from "@/assets/pupils-playground-smiles.jpg.asset.json";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
@@ -19,7 +19,7 @@ const photos = [
   { src: readingPhoto, alt: "Learners reading together outdoors", w: 1024, h: 768, span: "" },
   { src: prayerPhoto.url, alt: "Morning prayer in the classroom", w: 715, h: 536, span: "" },
   { src: meetingPhoto.url, alt: "Teacher meeting with a parent", w: 715, h: 950, span: "" },
-  { src: sportsPhoto, alt: "Football on the school field", w: 1024, h: 768, span: "md:col-span-2" },
+  { src: playgroundPhoto.url, alt: "Two smiling Ranchdale pupils on the playground", w: 720, h: 960, span: "md:col-span-2" },
 ];
 
 export function Gallery() {
