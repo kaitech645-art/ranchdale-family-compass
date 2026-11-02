@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { About, Academics, WhyRanchdale } from "@/components/site/AboutAcademics";
-import { Admissions, Fees } from "@/components/site/Admissions";
+import { Admissions } from "@/components/site/Admissions";
 import { Gallery } from "@/components/site/Gallery";
 import { Hero } from "@/components/site/Hero";
 import { Navbar } from "@/components/site/Navbar";
@@ -63,7 +63,6 @@ function Index() {
         <Academics />
         <WhyRanchdale />
         <Admissions />
-        <Fees />
         <Gallery />
         <News />
         <Testimonials />

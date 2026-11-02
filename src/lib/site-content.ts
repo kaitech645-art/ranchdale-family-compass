@@ -19,7 +19,6 @@ export const navLinks = [
   { id: "academics", label: "Academics" },
   { id: "why", label: "Why Us" },
   { id: "admissions", label: "Admissions" },
-  { id: "fees", label: "Fees" },
   { id: "gallery", label: "Gallery" },
   { id: "news", label: "News" },
   { id: "contact", label: "Contact" },
