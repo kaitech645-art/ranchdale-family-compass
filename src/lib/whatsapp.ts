@@ -27,3 +27,24 @@ export function buildEnquiryMessage(d: EnquiryDetails): string {
 export function enquiryWhatsappLink(d: EnquiryDetails): string {
   return whatsappLink(buildEnquiryMessage(d));
 }
+
+/** Zambian phone number in wa.me format: "0977 123456" or "+260 97 7123456" -> "260977123456". */
+export function toWhatsappNumber(phone: string): string | null {
+  let digits = phone.replace(/\D/g, "");
+  if (digits.startsWith("0")) digits = `260${digits.slice(1)}`;
+  if (digits.length === 9) digits = `260${digits}`;
+  return /^260\d{9}$/.test(digits) ? digits : null;
+}
+
+/** Chat link to any phone (e.g. a guardian), or null when the number is not a valid Zambian mobile. */
+export function whatsappLinkTo(phone: string, message?: string): string | null {
+  const n = toWhatsappNumber(phone);
+  if (!n) return null;
+  const base = `https://wa.me/${n}`;
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+}
+
+/** Share text without choosing a contact first (used for announcements and reminders). */
+export function whatsappShareLink(message: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(message)}`;
+}

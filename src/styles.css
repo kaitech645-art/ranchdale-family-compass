@@ -50,6 +50,11 @@
   --color-ink-line: var(--ink-line);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-foreground: var(--whatsapp-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger-soft: var(--danger-soft);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
@@ -145,6 +150,130 @@
   --shadow-lift-value: 0 2px 4px color-mix(in oklab, var(--ink) 6%, transparent),
     0 22px 40px -18px color-mix(in oklab, var(--primary-deep) 40%, transparent);
   --shadow-cta-value: 0 10px 24px -10px color-mix(in oklab, var(--accent) 70%, transparent);
+
+  --success: oklch(0.56 0.13 150);
+  --success-soft: oklch(0.95 0.04 150);
+  --warning: oklch(0.62 0.14 65);
+  --warning-soft: oklch(0.96 0.045 80);
+  --danger-soft: oklch(0.95 0.035 25);
+}
+
+/*
+ * Staff dashboard theme (navy & white), applied to <html> only while the
+ * dashboard or staff sign-in is open, so the public site keeps its brand.
+ */
+.admin-theme {
+  --radius: 0.65rem;
+  --background: oklch(0.982 0.004 255);
+  --foreground: oklch(0.23 0.045 262);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.23 0.045 262);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.23 0.045 262);
+  --primary: oklch(0.33 0.1 263); /* navy */
+  --primary-foreground: oklch(0.99 0 0);
+  --primary-deep: oklch(0.26 0.085 263);
+  --primary-soft: oklch(0.94 0.025 258);
+  --secondary: oklch(0.955 0.012 258);
+  --secondary-foreground: oklch(0.3 0.08 263);
+  --muted: oklch(0.962 0.006 258);
+  --muted-foreground: oklch(0.5 0.03 260);
+  --accent: oklch(0.95 0.018 258);
+  --accent-foreground: oklch(0.28 0.09 263);
+  --border: oklch(0.915 0.01 258);
+  --input: oklch(0.89 0.012 258);
+  --ring: oklch(0.45 0.13 260);
+  --destructive: oklch(0.56 0.21 27);
+  --destructive-foreground: oklch(0.99 0 0);
+
+  --success: oklch(0.55 0.13 152);
+  --success-soft: oklch(0.95 0.04 152);
+  --warning: oklch(0.63 0.14 68);
+  --warning-soft: oklch(0.96 0.05 82);
+  --danger-soft: oklch(0.95 0.035 25);
+
+  --chart-1: oklch(0.33 0.1 263);
+  --chart-2: oklch(0.66 0.13 240);
+  --chart-3: oklch(0.74 0.13 82);
+  --chart-4: oklch(0.62 0.1 185);
+  --chart-5: oklch(0.6 0.04 260);
+
+  --sidebar: oklch(0.255 0.075 263);
+  --sidebar-foreground: oklch(0.9 0.015 258);
+  --sidebar-primary: oklch(0.99 0 0);
+  --sidebar-primary-foreground: oklch(0.255 0.075 263);
+  --sidebar-accent: oklch(0.33 0.085 263);
+  --sidebar-accent-foreground: oklch(0.99 0 0);
+  --sidebar-border: oklch(0.33 0.06 263);
+  --sidebar-ring: oklch(0.7 0.11 245);
+}
+
+.admin-theme.dark {
+  --background: oklch(0.165 0.028 263);
+  --foreground: oklch(0.94 0.01 258);
+  --card: oklch(0.205 0.034 263);
+  --card-foreground: oklch(0.94 0.01 258);
+  --popover: oklch(0.215 0.036 263);
+  --popover-foreground: oklch(0.94 0.01 258);
+  --primary: oklch(0.74 0.11 250);
+  --primary-foreground: oklch(0.17 0.03 263);
+  --primary-deep: oklch(0.62 0.12 252);
+  --primary-soft: oklch(0.27 0.05 263);
+  --secondary: oklch(0.26 0.04 263);
+  --secondary-foreground: oklch(0.9 0.02 258);
+  --muted: oklch(0.24 0.032 263);
+  --muted-foreground: oklch(0.7 0.025 258);
+  --accent: oklch(0.27 0.045 263);
+  --accent-foreground: oklch(0.94 0.01 258);
+  --border: oklch(0.3 0.035 263);
+  --input: oklch(0.33 0.035 263);
+  --ring: oklch(0.7 0.11 250);
+  --destructive: oklch(0.64 0.2 25);
+
+  --success: oklch(0.72 0.14 152);
+  --success-soft: oklch(0.3 0.06 152);
+  --warning: oklch(0.8 0.13 80);
+  --warning-soft: oklch(0.32 0.06 75);
+  --danger-soft: oklch(0.3 0.07 25);
+
+  --chart-1: oklch(0.74 0.11 250);
+  --chart-2: oklch(0.6 0.14 262);
+  --chart-3: oklch(0.8 0.13 82);
+  --chart-4: oklch(0.7 0.1 185);
+  --chart-5: oklch(0.6 0.03 260);
+
+  --sidebar: oklch(0.14 0.026 263);
+  --sidebar-foreground: oklch(0.86 0.015 258);
+  --sidebar-primary: oklch(0.74 0.11 250);
+  --sidebar-primary-foreground: oklch(0.14 0.026 263);
+  --sidebar-accent: oklch(0.22 0.04 263);
+  --sidebar-accent-foreground: oklch(0.96 0.01 258);
+  --sidebar-border: oklch(0.24 0.03 263);
+  --sidebar-ring: oklch(0.7 0.11 250);
+  color-scheme: dark;
+}
+
+.admin-theme h1,
+.admin-theme h2,
+.admin-theme h3,
+.admin-theme h4 {
+  font-family: var(--font-sans);
+  letter-spacing: -0.015em;
+  font-variation-settings: normal;
+}
+
+@media print {
+  .admin-theme,
+  .admin-theme.dark {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.2 0.03 262);
+    --card: oklch(1 0 0);
+    --muted-foreground: oklch(0.45 0.02 260);
+    --border: oklch(0.85 0.01 258);
+  }
+  .no-print {
+    display: none !important;
+  }
 }
 
 @layer base {
