@@ -5,20 +5,19 @@ import framePhoto from "@/assets/back-to-school-frame.jpg.asset.json";
 import prayerPhoto from "@/assets/morning-prayer-classroom.jpg.asset.json";
 import meetingPhoto from "@/assets/parent-teacher-meeting.jpg.asset.json";
 import writingPhoto from "@/assets/pupils-writing-classroom.jpg.asset.json";
-import readingPhoto from "@/assets/gallery-reading.jpg";
 import playgroundPhoto from "@/assets/pupils-playground-smiles.jpg.asset.json";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 import { Reveal, SectionHeading } from "./primitives";
 
-// Replace any of these with new school photos.
+// Real school photos only. Order and spans are chosen so the grid has no gaps
+// on phones (2 columns) and larger screens (3 columns).
 const photos = [
   { src: writingPhoto.url, alt: "Pupils concentrating on their writing", w: 715, h: 402, span: "col-span-2" },
   { src: framePhoto.url, alt: "Back to school celebration", w: 715, h: 950, span: "row-span-2" },
-  { src: readingPhoto, alt: "Learners reading together outdoors", w: 1024, h: 768, span: "" },
+  { src: meetingPhoto.url, alt: "Teacher meeting with a parent", w: 715, h: 950, span: "row-span-2" },
   { src: prayerPhoto.url, alt: "Morning prayer in the classroom", w: 715, h: 536, span: "" },
-  { src: meetingPhoto.url, alt: "Teacher meeting with a parent", w: 715, h: 950, span: "" },
   { src: playgroundPhoto.url, alt: "Two smiling Ranchdale pupils on the playground", w: 720, h: 960, span: "md:col-span-2" },
 ];
 
