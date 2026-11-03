@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { CalendarDays, MapPin, Megaphone, Phone, Quote } from "lucide-react";
 
 import logoDark from "@/assets/ranchdale-logo-dark.jpg.asset.json";
