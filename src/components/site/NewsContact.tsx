@@ -229,7 +229,10 @@ export function Footer() {
       </div>
       <div className="border-t border-ink-line">
         <p className="mx-auto max-w-6xl px-5 py-5 pb-24 text-center text-xs text-ink-muted sm:px-6 sm:pb-5">
-          © {year} {school.name}. {school.tagline}.
+          © {year} {school.name}. {school.tagline}.{" "}
+          <Link to="/auth" className="underline-offset-2 hover:text-ink-foreground hover:underline">
+            Staff login
+          </Link>
         </p>
       </div>
     </footer>
