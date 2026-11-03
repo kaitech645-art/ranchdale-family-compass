@@ -263,7 +263,8 @@
 }
 
 @media print {
-  .admin-theme {
+  .admin-theme,
+  .admin-theme.dark {
     --background: oklch(1 0 0);
     --foreground: oklch(0.2 0.03 262);
     --card: oklch(1 0 0);
