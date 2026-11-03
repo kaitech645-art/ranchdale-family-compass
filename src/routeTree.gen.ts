@@ -10,43 +10,33 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ApiPublicBootstrapDemoRouteImport } from './routes/api/public/bootstrap-demo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicBootstrapDemoRoute = ApiPublicBootstrapDemoRouteImport.update({
-  id: '/api/public/bootstrap-demo',
-  path: '/api/public/bootstrap-demo',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/api/public/bootstrap-demo': typeof ApiPublicBootstrapDemoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/api/public/bootstrap-demo': typeof ApiPublicBootstrapDemoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/api/public/bootstrap-demo': typeof ApiPublicBootstrapDemoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/public/bootstrap-demo'
+  fullPaths: '/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/public/bootstrap-demo'
-  id: '__root__' | '/' | '/api/public/bootstrap-demo'
+  to: '/'
+  id: '__root__' | '/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ApiPublicBootstrapDemoRoute: typeof ApiPublicBootstrapDemoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,19 +48,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/bootstrap-demo': {
-      id: '/api/public/bootstrap-demo'
-      path: '/api/public/bootstrap-demo'
-      fullPath: '/api/public/bootstrap-demo'
-      preLoaderRoute: typeof ApiPublicBootstrapDemoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ApiPublicBootstrapDemoRoute: ApiPublicBootstrapDemoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
