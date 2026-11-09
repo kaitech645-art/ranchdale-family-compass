@@ -163,7 +163,7 @@
  * dashboard or staff sign-in is open, so the public site keeps its brand.
  */
 .admin-theme {
-  --radius: 0.65rem;
+  --radius: 0.5rem;
   --background: oklch(0.982 0.004 255);
   --foreground: oklch(0.23 0.045 262);
   --card: oklch(1 0 0);
@@ -258,7 +258,7 @@
 .admin-theme h3,
 .admin-theme h4 {
   font-family: var(--font-sans);
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
   font-variation-settings: normal;
 }
 
