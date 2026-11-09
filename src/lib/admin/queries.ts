@@ -38,15 +38,14 @@ export const meQuery = queryOptions({
     const { data, error } = await supabase.auth.getUser();
     if (error || !data.user) throw new Error("Not signed in");
     const user = data.user;
-    const [roles, profile, staff] = await Promise.all([
+    const [roles, staff] = await Promise.all([
       supabase.from("user_roles").select("role").eq("user_id", user.id),
-      supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
       supabase.from("staff").select("id, staff_no, first_name, last_name, title, position").eq("user_id", user.id).maybeSingle(),
     ]);
     return {
       id: user.id,
       email: user.email ?? "",
-      fullName: profile.data?.full_name || user.email || "",
+      fullName: staff.data ? [staff.data.first_name, staff.data.last_name].join(" ") : user.email || "",
       roles: (must(roles) ?? []).map((r) => r.role as AppRole),
       staff: staff.data ?? null,
     };
