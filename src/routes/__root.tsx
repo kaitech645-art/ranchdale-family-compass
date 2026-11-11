@@ -82,7 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#5B9A3C" },
       { title: "Ranchdale Academy" },
-      { name: "description", content: "Ranchdale Academy, Lusaka — Where Fluency Meets Excellence." },
+      { name: "description", content: "Ranchdale Academy, Lusaka — Where Fluency Meets Confidence." },
       { property: "og:site_name", content: "Ranchdale Academy" },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "en_ZM" },

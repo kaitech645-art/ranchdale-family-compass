@@ -3,7 +3,7 @@
 
 export const school = {
   name: "Ranchdale Academy",
-  tagline: "Where Fluency Meets Excellence",
+  tagline: "Where Fluency Meets Confidence",
   location: "Ranchdale area, near Obama, Lusaka, Zambia",
   phoneDisplay: "+260 97 3374422",
   phoneHref: "tel:+260973374422",
