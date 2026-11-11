@@ -13,7 +13,7 @@ import {
   Testimonials,
 } from "@/components/site/NewsContact";
 
-const title = "Ranchdale Academy — Where Fluency Meets Excellence | Lusaka";
+const title = "Ranchdale Academy — Where Fluency Meets Confidence | Lusaka";
 const description =
   "Ranchdale Academy in the Ranchdale area near Obama, Lusaka, Zambia. Pre-school, primary and secondary education that nurtures confident, fluent learners. Admissions open.";
 
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "School",
           name: "Ranchdale Academy",
-          slogan: "Where Fluency Meets Excellence",
+          slogan: "Where Fluency Meets Confidence",
           telephone: "+260973374422",
           address: {
             "@type": "PostalAddress",

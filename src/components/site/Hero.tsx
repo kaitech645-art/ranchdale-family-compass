@@ -25,7 +25,7 @@ export function Hero() {
           <Sparkles className="h-3.5 w-3.5" /> 2027 admissions now open
         </p>
         <h1 className="mt-5 max-w-3xl text-[2.6rem] font-black leading-[1.02] text-ink-foreground sm:text-6xl md:text-7xl">
-          Where <span className="italic text-gold">Fluency</span> Meets Excellence
+          Where <span className="italic text-gold">Fluency</span> Meets Confidence
         </h1>
         <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-foreground/90 sm:text-lg">
           At {school.name}, we nurture confident, fluent learners who read widely, speak boldly and

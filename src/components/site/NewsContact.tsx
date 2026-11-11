@@ -175,7 +175,7 @@ export function Footer() {
         <div>
           <img
             src={logoDark.url}
-            alt="Ranchdale Academy — Where Fluency Meets Excellence"
+            alt="Ranchdale Academy — Where Fluency Meets Confidence"
             width={715}
             height={476}
             loading="lazy"
