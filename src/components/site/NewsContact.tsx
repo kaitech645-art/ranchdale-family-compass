@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarDays, MapPin, Megaphone, Phone, Quote } from "lucide-react";
 
-import logoDark from "@/assets/ranchdale-logo-dark.jpg.asset.json";
+import logoDark from "@/assets/ranchdale-logo-dark-clean.jpg.asset.json";
 import { Button } from "@/components/ui/button";
 import { navLinks, news, school, testimonials } from "@/lib/site-content";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -175,12 +175,13 @@ export function Footer() {
         <div>
           <img
             src={logoDark.url}
-            alt="Ranchdale Academy — Where Fluency Meets Confidence"
+            alt="Ranchdale Academy"
             width={715}
-            height={476}
+            height={380}
             loading="lazy"
             className="w-56 rounded-2xl"
           />
+          <p className="mt-3 font-display text-sm italic text-gold">{school.tagline}</p>
         </div>
         <div>
           <h3 className="text-lg font-bold text-gold">Quick links</h3>
