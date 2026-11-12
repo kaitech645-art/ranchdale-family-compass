@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { admissionSteps, fees, grades, school, terms } from "@/lib/site-content";
+import { admissionSteps, grades, school } from "@/lib/site-content";
 import { enquiryWhatsappLink, whatsappLink, type EnquiryDetails } from "@/lib/whatsapp";
 
 import { Reveal, SectionHeading, WhatsAppIcon } from "./primitives";
@@ -126,56 +126,6 @@ export function Admissions() {
             </p>
           </form>
         </Reveal>
-      </div>
-    </section>
-  );
-}
-
-export function Fees() {
-  return (
-    <section id="fees" className="bg-card py-20 sm:py-28">
-      <div className="mx-auto max-w-5xl px-5 sm:px-6">
-        <SectionHeading
-          eyebrow="Fees & term dates"
-          title="Clear, honest fees"
-          intro="Amounts shown per term in Zambian Kwacha. Contact us for sibling discounts and payment plans."
-        />
-
-        <Reveal className="overflow-hidden rounded-3xl border border-border bg-background shadow-soft">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm sm:text-base">
-              <caption className="sr-only">School fees per term</caption>
-              <thead className="bg-ink text-ink-foreground">
-                <tr>
-                  <th scope="col" className="px-3 py-3 font-display font-bold sm:px-5 sm:py-4">Level</th>
-                  <th scope="col" className="px-3 py-3 font-display font-bold sm:px-5 sm:py-4">Tuition / term</th>
-                  <th scope="col" className="px-3 py-3 font-display font-bold sm:px-5 sm:py-4">Registration</th>
-                </tr>
-              </thead>
-              <tbody>
-                {fees.map((f) => (
-                  <tr key={f.level} className="border-t border-border odd:bg-muted/50">
-                    <th scope="row" className="px-3 py-3 font-semibold sm:px-5 sm:py-4">{f.level}</th>
-                    <td className="whitespace-nowrap px-3 py-3 font-bold text-primary-deep sm:px-5 sm:py-4">{f.tuition}</td>
-                    <td className="whitespace-nowrap px-3 py-3 text-muted-foreground sm:px-5 sm:py-4">{f.registration}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Reveal>
-
-        <div className="mt-8 grid gap-3 sm:grid-cols-3">
-          {terms.map((t, i) => (
-            <Reveal key={t.term} delay={i * 80} className="rounded-2xl border border-gold/40 bg-gold-soft/60 p-5">
-              <p className="eyebrow text-secondary-foreground">{t.term}</p>
-              <p className="mt-1 font-display text-lg font-bold">{t.dates}</p>
-            </Reveal>
-          ))}
-        </div>
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          Fees and dates are indicative and may change. Please confirm with the school office.
-        </p>
       </div>
     </section>
   );
