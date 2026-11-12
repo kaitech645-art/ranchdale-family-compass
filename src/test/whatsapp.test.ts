@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { enquiryWhatsappLink, whatsappLink } from "@/lib/whatsapp";
 
 describe("WhatsApp links", () => {
-  it("opens a chat with the school number +260 97 3374422", () => {
-    expect(whatsappLink()).toBe("https://wa.me/260973374422");
+  it("opens a chat with the school number +260 972 235 211", () => {
+    expect(whatsappLink()).toBe("https://wa.me/260972235211");
   });
 
   it("pre-fills the enquiry form details in the message", () => {
@@ -16,7 +16,7 @@ describe("WhatsApp links", () => {
         phone: "0977 123456",
       }),
     );
-    expect(url.origin + url.pathname).toBe("https://wa.me/260973374422");
+    expect(url.origin + url.pathname).toBe("https://wa.me/260972235211");
     const text = url.searchParams.get("text") ?? "";
     expect(text).toContain("Child's name: Mwila Banda");
     expect(text).toContain("Grade applying for: Grade 3");
