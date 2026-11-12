@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Menu, Shirt, X } from "lucide-react";
 
 import emblem from "@/assets/ranchdale-emblem.png.asset.json";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ export function Navbar() {
       )}
     >
       <nav className="mx-auto grid h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:px-6 lg:flex lg:justify-between">
-        <a href="#top" className="flex min-w-0 items-center gap-2.5" onClick={() => setOpen(false)}>
+        <a href="/#top" className="flex min-w-0 items-center gap-2.5" onClick={() => setOpen(false)}>
           <img
             src={emblem.url}
             alt="Ranchdale Academy logo"
@@ -59,7 +60,7 @@ export function Navbar() {
           {navLinks.map((l) => (
             <li key={l.id}>
               <a
-                href={`#${l.id}`}
+                href={`/#${l.id}`}
                 className="rounded-full px-3 py-2 text-sm font-semibold text-foreground/80 transition-colors hover:bg-primary-soft hover:text-primary-deep"
               >
                 {l.label}
@@ -69,8 +70,14 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <Link
+            to="/uniforms"
+            className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-primary/40 px-3 text-sm font-bold text-primary-deep hover:bg-primary-soft"
+          >
+            <Shirt className="h-4 w-4" /> <span className="sr-only sm:not-sr-only">Uniform Shop</span>
+          </Link>
           <Button asChild variant="cta" size="pill" className="hidden sm:inline-flex">
-            <a href="#admissions">Apply Now</a>
+            <a href="/#admissions">Apply Now</a>
           </Button>
           <button
             type="button"
@@ -94,7 +101,7 @@ export function Navbar() {
           {navLinks.map((l) => (
             <li key={l.id}>
               <a
-                href={`#${l.id}`}
+                href={`/#${l.id}`}
                 onClick={() => setOpen(false)}
                 className="block rounded-xl px-4 py-3 font-display text-lg font-semibold text-foreground hover:bg-primary-soft"
               >
@@ -104,7 +111,7 @@ export function Navbar() {
           ))}
           <li className="mt-3 grid grid-cols-2 gap-2">
             <Button asChild variant="cta" size="pill">
-              <a href="#admissions" onClick={() => setOpen(false)}>
+              <a href="/#admissions" onClick={() => setOpen(false)}>
                 Apply Now
               </a>
             </Button>
