@@ -9,13 +9,11 @@ import {
   Contact,
   FloatingWhatsApp,
   Footer,
-  News,
-  Testimonials,
 } from "@/components/site/NewsContact";
 
-const title = "Ranchdale Academy — Where Fluency Meets Confidence | Lusaka";
+const title = "Ranchdale Academy — Where Fluency Meets Excellence | Lusaka";
 const description =
-  "Ranchdale Academy in the Ranchdale area near Obama, Lusaka, Zambia. Pre-school, primary and secondary education that nurtures confident, fluent learners. Admissions open.";
+  "Ranchdale Academy in the Ranchdale area near Obama, Lusaka, Zambia. Pre-Grade, Lower Primary and Upper Primary education nurturing independent, confident and creative life-long learners.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -38,8 +36,9 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "School",
           name: "Ranchdale Academy",
-          slogan: "Where Fluency Meets Confidence",
-          telephone: "+260973374422",
+          slogan: "Where Fluency Meets Excellence",
+          telephone: "+260972235211",
+          email: "ranchdalea@gmail.com",
           address: {
             "@type": "PostalAddress",
             streetAddress: "Ranchdale area, near Obama",
@@ -64,8 +63,6 @@ function Index() {
         <WhyRanchdale />
         <Admissions />
         <Gallery />
-        <News />
-        <Testimonials />
         <Contact />
       </main>
       <Footer />
