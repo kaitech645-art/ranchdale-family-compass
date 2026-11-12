@@ -103,7 +103,7 @@ export function Footer() {
           <ul className="mt-4 grid grid-cols-2 gap-2 text-sm">
             {navLinks.map((l) => (
               <li key={l.id}>
-                <a href={`#${l.id}`} className="text-ink-muted hover:text-ink-foreground">
+                <a href={`/#${l.id}`} className="text-ink-muted hover:text-ink-foreground">
                   {l.label}
                 </a>
               </li>

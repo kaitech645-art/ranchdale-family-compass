@@ -38,7 +38,7 @@ export function Navbar() {
       )}
     >
       <nav className="mx-auto grid h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:px-6 lg:flex lg:justify-between">
-        <a href="#top" className="flex min-w-0 items-center gap-2.5" onClick={() => setOpen(false)}>
+        <a href="/#top" className="flex min-w-0 items-center gap-2.5" onClick={() => setOpen(false)}>
           <img
             src={emblem.url}
             alt="Ranchdale Academy logo"
@@ -60,7 +60,7 @@ export function Navbar() {
           {navLinks.map((l) => (
             <li key={l.id}>
               <a
-                href={`#${l.id}`}
+                href={`/#${l.id}`}
                 className="rounded-full px-3 py-2 text-sm font-semibold text-foreground/80 transition-colors hover:bg-primary-soft hover:text-primary-deep"
               >
                 {l.label}
@@ -77,7 +77,7 @@ export function Navbar() {
             <Shirt className="h-4 w-4" /> <span className="hidden min-[380px]:inline">Uniform Shop</span>
           </Link>
           <Button asChild variant="cta" size="pill" className="hidden sm:inline-flex">
-            <a href="#admissions">Apply Now</a>
+            <a href="/#admissions">Apply Now</a>
           </Button>
           <button
             type="button"
@@ -101,7 +101,7 @@ export function Navbar() {
           {navLinks.map((l) => (
             <li key={l.id}>
               <a
-                href={`#${l.id}`}
+                href={`/#${l.id}`}
                 onClick={() => setOpen(false)}
                 className="block rounded-xl px-4 py-3 font-display text-lg font-semibold text-foreground hover:bg-primary-soft"
               >
@@ -111,7 +111,7 @@ export function Navbar() {
           ))}
           <li className="mt-3 grid grid-cols-2 gap-2">
             <Button asChild variant="cta" size="pill">
-              <a href="#admissions" onClick={() => setOpen(false)}>
+              <a href="/#admissions" onClick={() => setOpen(false)}>
                 Apply Now
               </a>
             </Button>
