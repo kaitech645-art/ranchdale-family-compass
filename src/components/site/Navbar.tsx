@@ -72,9 +72,9 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           <Link
             to="/uniforms"
-            className="inline-flex h-11 items-center gap-1.5 rounded-full border border-primary/40 px-3 text-sm font-bold text-primary-deep hover:bg-primary-soft"
+            className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-primary/40 px-3 text-sm font-bold text-primary-deep hover:bg-primary-soft"
           >
-            <Shirt className="h-4 w-4" /> <span className="hidden min-[380px]:inline">Uniform Shop</span>
+            <Shirt className="h-4 w-4" /> <span className="sr-only sm:not-sr-only">Uniform Shop</span>
           </Link>
           <Button asChild variant="cta" size="pill" className="hidden sm:inline-flex">
             <a href="/#admissions">Apply Now</a>
