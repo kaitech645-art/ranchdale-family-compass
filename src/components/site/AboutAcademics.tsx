@@ -1,21 +1,20 @@
 import {
   Baby,
   BookOpenText,
+  Bus,
   Compass,
   GraduationCap,
-  HeartHandshake,
-  MessagesSquare,
   Monitor,
-  Music,
+  NotebookPen,
+  PenLine,
   School,
-  ShieldCheck,
   Target,
-  Users,
+  Utensils,
 } from "lucide-react";
 
 import prayerPhoto from "@/assets/morning-prayer-classroom.jpg.asset.json";
 import framePhoto from "@/assets/back-to-school-frame.jpg.asset.json";
-import { about, academics, whyUs } from "@/lib/site-content";
+import { about, academics, compulsoryPrograms, optionalServices } from "@/lib/site-content";
 
 import { GlobeDivider, Reveal, SectionHeading } from "./primitives";
 
@@ -45,10 +44,7 @@ export function About() {
                   className="aspect-square w-full rounded-3xl object-cover shadow-soft"
                 />
                 <div className="rounded-3xl bg-leaf-gradient p-4 text-primary-foreground shadow-soft">
-                  <p className="font-display text-3xl font-black">100%</p>
-                  <p className="text-xs font-semibold leading-snug opacity-90">
-                    of our learners read aloud every day
-                  </p>
+                  <p className="font-display text-lg font-black leading-tight">Where Fluency Meets Excellence</p>
                 </div>
               </div>
             </div>
@@ -83,7 +79,7 @@ export function About() {
         <div className="mt-16">
           <GlobeDivider />
           <h3 className="mt-4 text-center text-2xl font-bold">Our core values</h3>
-          <ul className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {about.values.map((v, i) => (
               <Reveal as="li" delay={i * 80} key={v.title} className="rounded-2xl border border-gold/30 bg-gold-soft/60 p-5 text-center">
                 <p className="font-display text-lg font-bold text-primary-deep">{v.title}</p>
@@ -109,9 +105,9 @@ export function Academics() {
     <section id="academics" className="bg-card py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <SectionHeading
-          eyebrow="Academics"
-          title="Learning at every stage"
-          intro="A clear path from first words to final exams, guided by teachers who care about each child's growth."
+          eyebrow="Programs"
+          title="What we offer"
+          intro="Pre-Grade, Lower Primary and Upper Primary education at Ranchdale Academy."
         />
         <div className="grid gap-5 md:grid-cols-3">
           {academics.map((a, i) => {
@@ -139,32 +135,32 @@ export function Academics() {
   );
 }
 
-const whyIcons = {
-  teachers: Users,
-  class: HeartHandshake,
-  facilities: Monitor,
-  safe: ShieldCheck,
-  fluency: MessagesSquare,
-  extra: Music,
+const programIcons = {
+  homework: NotebookPen,
+  ict: Monitor,
+  reading: BookOpenText,
+  handwriting: PenLine,
+  lunch: Utensils,
+  transport: Bus,
 } as const;
 
 export function WhyRanchdale() {
   return (
-    <section id="why" className="relative overflow-hidden bg-ink py-20 sm:py-28">
+    <section id="programs" className="relative overflow-hidden bg-ink py-20 sm:py-28">
       <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-globe-lines opacity-40" />
       <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
         <SectionHeading
           tone="dark"
-          eyebrow="Why Ranchdale"
+          eyebrow="Compulsory programs"
           title={
             <>
-              Six reasons parents <span className="italic text-accent">choose us</span>
+              Part of every <span className="italic text-accent">Ranchdale</span> day
             </>
           }
         />
-        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-          {whyUs.map((w, i) => {
-            const Icon = whyIcons[w.icon];
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {compulsoryPrograms.map((w, i) => {
+            const Icon = programIcons[w.icon];
             return (
               <Reveal
                 as="li"
@@ -176,14 +172,23 @@ export function WhyRanchdale() {
                   <Icon className="h-6 w-6" />
                 </div>
                 <h3 className="mt-4 text-base font-bold leading-snug text-ink-foreground sm:text-xl">{w.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{w.text}</p>
               </Reveal>
             );
           })}
         </ul>
-        <p className="mt-10 flex items-center justify-center gap-2 text-center text-sm text-ink-muted">
-          <BookOpenText className="h-4 w-4 text-gold" /> Fluent readers today, confident leaders tomorrow.
-        </p>
+
+        <h3 className="mt-14 text-center eyebrow text-gold">Optional complementary services</h3>
+        <ul className="mx-auto mt-5 grid max-w-md grid-cols-2 gap-3">
+          {optionalServices.map((w) => {
+            const Icon = programIcons[w.icon];
+            return (
+              <li key={w.title} className="flex items-center gap-3 rounded-2xl border border-ink-line p-4 text-ink-foreground">
+                <Icon className="h-6 w-6 shrink-0 text-gold" />
+                <span className="font-bold">{w.title}</span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );
