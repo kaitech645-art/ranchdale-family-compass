@@ -48,3 +48,9 @@ export function whatsappLinkTo(phone: string, message?: string): string | null {
 export function whatsappShareLink(message: string): string {
   return `https://wa.me/?text=${encodeURIComponent(message)}`;
 }
+
+export function shopWhatsappLink(phone: string, message: string): string {
+  const number = toWhatsappNumber(phone);
+  if (!number) throw new Error('Enter a valid Zambian WhatsApp number.');
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}

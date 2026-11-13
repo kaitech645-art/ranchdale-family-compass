@@ -452,6 +452,90 @@ export type Database = {
         }
         Relationships: []
       }
+      uniform_shop_settings: {
+        Row: {
+          airtel_name: string
+          airtel_number: string
+          collection_info: string
+          id: number
+          size_guide: string
+          updated_at: string
+          whatsapp_number: string
+        }
+        Insert: {
+          airtel_name?: string
+          airtel_number?: string
+          collection_info?: string
+          id?: number
+          size_guide?: string
+          updated_at?: string
+          whatsapp_number?: string
+        }
+        Update: {
+          airtel_name?: string
+          airtel_number?: string
+          collection_info?: string
+          id?: number
+          size_guide?: string
+          updated_at?: string
+          whatsapp_number?: string
+        }
+        Relationships: []
+      }
+      uniforms: {
+        Row: {
+          active: boolean
+          category: string
+          colour: string
+          created_at: string
+          description: string
+          gender: string
+          id: string
+          is_sample: boolean
+          level: string
+          material: string
+          name: string
+          photos: Json
+          sample_photo: string | null
+          sizes: Json
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          category?: string
+          colour?: string
+          created_at?: string
+          description?: string
+          gender?: string
+          id?: string
+          is_sample?: boolean
+          level?: string
+          material?: string
+          name: string
+          photos?: Json
+          sample_photo?: string | null
+          sizes?: Json
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          colour?: string
+          created_at?: string
+          description?: string
+          gender?: string
+          id?: string
+          is_sample?: boolean
+          level?: string
+          material?: string
+          name?: string
+          photos?: Json
+          sample_photo?: string | null
+          sizes?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string

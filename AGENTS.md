@@ -15,3 +15,5 @@
 - All editable copy, fees, dates and lists live in `src/lib/site-content.ts`; sections in `src/components/site/` read from it. Why: one place to edit content.
 - WhatsApp links are built only through `src/lib/whatsapp.ts` (covered by `src/test/whatsapp.test.ts`). Why: one source for the school number and prefilled messages.
 - Photos and logo are CDN asset pointers in `src/assets/*.asset.json`; the favicon is a real file in `public/`. Why: keep the repo light.
+- Uniform inventory and shop settings are database-backed; sizes and photo paths are stored atomically with each item, with active-only public reads and role-checked staff writes. Why: shop editing must not change the static school site or expose hidden stock.
+- Uniform enquiries are browser-local only and WhatsApp URLs use the shared helper with the shop's configured number. Why: ordering has no checkout or parent accounts.
