@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useLocation } from '@tanstack/react-router';
 import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
-import { LayoutDashboard, GraduationCap, Users, ClipboardCheck, Wallet, ShieldCheck, Menu, X, Moon, Sun, LogOut, Search, ArrowUpRight, School } from 'lucide-react';
+import { LayoutDashboard, GraduationCap, Users, ClipboardCheck, Wallet, ShieldCheck, Menu, X, Moon, Sun, LogOut, Search, ArrowUpRight, School, ShoppingBag, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { meQuery } from '@/lib/admin/queries';
@@ -10,7 +10,7 @@ import { useAdminTheme } from '@/hooks/use-admin-theme';
 import { supabase } from '@/integrations/supabase/client';
 import emblem from '@/assets/ranchdale-emblem.png.asset.json';
 import { toast } from 'sonner';
-const nav=[{to:'/dashboard',label:'Overview',key:'overview',icon:LayoutDashboard}] as const;
+const nav=[{to:'/dashboard',label:'Overview',key:'overview',icon:LayoutDashboard},{to:'/staff',label:'Uniform inventory',key:'overview',icon:ShoppingBag},{to:'/staff/settings',label:'Shop settings',key:'overview',icon:Settings}] as const;
 export function AdminShell({children}:{children:ReactNode}){
  const {data:me}=useSuspenseQuery(meQuery); const navigate=useNavigate();const location=useLocation();const queryClient=useQueryClient();const {dark,toggle}=useAdminTheme();const [open,setOpen]=useState(false);const [search,setSearch]=useState('');const role=primaryRole(me.roles);
  async function logout(){await queryClient.cancelQueries();queryClient.clear();const {error}=await supabase.auth.signOut();if(error){toast.error(error.message);return}await navigate({to:'/auth',replace:true});}

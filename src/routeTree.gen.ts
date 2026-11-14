@@ -16,9 +16,11 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as UniformsRouteImport } from './routes/uniforms'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedStaffRouteImport } from './routes/_authenticated/staff'
 import { Route as UniformsIndexRouteImport } from './routes/uniforms.index'
 import { Route as UniformsIdRouteImport } from './routes/uniforms.$id'
 import { Route as UniformsHowToOrderRouteImport } from './routes/uniforms.how-to-order'
+import { Route as AuthenticatedStaffSettingsRouteImport } from './routes/_authenticated/staff_.settings'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -54,6 +56,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedStaffRoute = AuthenticatedStaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const UniformsIndexRoute = UniformsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -69,6 +76,12 @@ const UniformsHowToOrderRoute = UniformsHowToOrderRouteImport.update({
   path: '/how-to-order',
   getParentRoute: () => UniformsRoute,
 } as any)
+const AuthenticatedStaffSettingsRoute =
+  AuthenticatedStaffSettingsRouteImport.update({
+    id: '/staff_/settings',
+    path: '/staff/settings',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -77,9 +90,11 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/uniforms': typeof UniformsRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/staff': typeof AuthenticatedStaffRoute
   '/uniforms/$id': typeof UniformsIdRoute
   '/uniforms/how-to-order': typeof UniformsHowToOrderRoute
   '/uniforms/': typeof UniformsIndexRoute
+  '/staff/settings': typeof AuthenticatedStaffSettingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -87,9 +102,11 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/staff': typeof AuthenticatedStaffRoute
   '/uniforms/$id': typeof UniformsIdRoute
   '/uniforms/how-to-order': typeof UniformsHowToOrderRoute
   '/uniforms': typeof UniformsIndexRoute
+  '/staff/settings': typeof AuthenticatedStaffSettingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -100,9 +117,11 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/uniforms': typeof UniformsRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/staff': typeof AuthenticatedStaffRoute
   '/uniforms/$id': typeof UniformsIdRoute
   '/uniforms/how-to-order': typeof UniformsHowToOrderRoute
   '/uniforms/': typeof UniformsIndexRoute
+  '/_authenticated/staff_/settings': typeof AuthenticatedStaffSettingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -113,9 +132,11 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/uniforms'
     | '/dashboard'
+    | '/staff'
     | '/uniforms/$id'
     | '/uniforms/how-to-order'
     | '/uniforms/'
+    | '/staff/settings'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -123,9 +144,11 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/dashboard'
+    | '/staff'
     | '/uniforms/$id'
     | '/uniforms/how-to-order'
     | '/uniforms'
+    | '/staff/settings'
   id:
     | '__root__'
     | '/'
@@ -135,9 +158,11 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/uniforms'
     | '/_authenticated/dashboard'
+    | '/_authenticated/staff'
     | '/uniforms/$id'
     | '/uniforms/how-to-order'
     | '/uniforms/'
+    | '/_authenticated/staff_/settings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -200,6 +225,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/staff': {
+      id: '/_authenticated/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof AuthenticatedStaffRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/uniforms/': {
       id: '/uniforms/'
       path: '/'
@@ -221,15 +253,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UniformsHowToOrderRouteImport
       parentRoute: typeof UniformsRoute
     }
+    '/_authenticated/staff_/settings': {
+      id: '/_authenticated/staff_/settings'
+      path: '/staff/settings'
+      fullPath: '/staff/settings'
+      preLoaderRoute: typeof AuthenticatedStaffSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedStaffRoute: typeof AuthenticatedStaffRoute
+  AuthenticatedStaffSettingsRoute: typeof AuthenticatedStaffSettingsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedStaffRoute: AuthenticatedStaffRoute,
+  AuthenticatedStaffSettingsRoute: AuthenticatedStaffSettingsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
