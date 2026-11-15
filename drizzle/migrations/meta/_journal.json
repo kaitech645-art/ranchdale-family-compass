@@ -22,6 +22,13 @@
       "when": 1794785801487,
       "tag": "0002_remove_public_uniform_photo_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794785891751,
+      "tag": "0003_lock_role_checks_and_shop_settings_policy",
+      "breakpoints": true
     }
   ]
 }
