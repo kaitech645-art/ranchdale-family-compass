@@ -15,6 +15,13 @@
       "when": 1794554081721,
       "tag": "0001_uniform_shop",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794785801487,
+      "tag": "0002_remove_public_uniform_photo_policy",
+      "breakpoints": true
     }
   ]
 }
