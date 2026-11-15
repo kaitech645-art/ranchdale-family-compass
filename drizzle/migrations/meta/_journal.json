@@ -29,6 +29,13 @@
       "when": 1794785891751,
       "tag": "0003_lock_role_checks_and_shop_settings_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794786364651,
+      "tag": "0004_add_shop_website_url",
+      "breakpoints": true
     }
   ]
 }

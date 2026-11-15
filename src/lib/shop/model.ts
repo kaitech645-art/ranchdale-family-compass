@@ -8,9 +8,9 @@ export const itemSchema = z.object({id:z.string().uuid().optional(),name:z.strin
 export type ItemInput = z.infer<typeof itemSchema>;
 export type Size = z.infer<typeof sizeSchema>;
 export type Item = ItemInput & {id:string; photoUrls:string[]};
-export const settingsSchema = z.object({whatsapp_number:z.string().regex(/^(\+?260|0)\d{9}$/,'Enter a valid Zambian number'),airtel_name:z.string(),airtel_number:z.string().refine(v=>v==='' || /^(\+?260|0)\d{9}$/.test(v),'Enter a valid Zambian number'),collection_info:z.string(),size_guide:z.string()});
+export const settingsSchema = z.object({whatsapp_number:z.string().regex(/^(\+?260|0)\d{9}$/,'Enter a valid Zambian number'),airtel_name:z.string(),airtel_number:z.string().refine(v=>v==='' || /^(\+?260|0)\d{9}$/.test(v),'Enter a valid Zambian number'),collection_info:z.string(),size_guide:z.string(),website_url:z.string().trim().refine(v=>v===''||/^https?:\/\/\S+$/.test(v),'Enter a full web address starting with https://')});
 export type ShopSettings = z.infer<typeof settingsSchema>;
-export const defaultSettings: ShopSettings = {whatsapp_number:'+260972235211',airtel_name:'',airtel_number:'',collection_info:'',size_guide:''};
+export const defaultSettings: ShopSettings = {whatsapp_number:'+260972235211',airtel_name:'',airtel_number:'',collection_info:'',size_guide:'',website_url:'https://ranchdale-family-compass.lovable.app'};
 export type EnquiryLine = {id:string;size:string;quantity:number};
 export function stock(sizes:Size[]) {return sizes.some(s=>s.status==='In stock')?'In stock':sizes.some(s=>s.status==='Low stock')?'Low stock':'Out of stock';}
 export function price(value:number) {return `K${value.toLocaleString('en-ZM',{maximumFractionDigits:2})}`;}

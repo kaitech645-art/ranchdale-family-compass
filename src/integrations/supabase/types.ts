@@ -460,6 +460,7 @@ export type Database = {
           id: number
           size_guide: string
           updated_at: string
+          website_url: string
           whatsapp_number: string
         }
         Insert: {
@@ -469,6 +470,7 @@ export type Database = {
           id?: number
           size_guide?: string
           updated_at?: string
+          website_url?: string
           whatsapp_number?: string
         }
         Update: {
@@ -478,6 +480,7 @@ export type Database = {
           id?: number
           size_guide?: string
           updated_at?: string
+          website_url?: string
           whatsapp_number?: string
         }
         Relationships: []
