@@ -1,0 +1,1 @@
+ALTER TABLE public.uniform_shop_settings ADD COLUMN IF NOT EXISTS website_url text NOT NULL DEFAULT 'https://ranchdale-family-compass.lovable.app';
