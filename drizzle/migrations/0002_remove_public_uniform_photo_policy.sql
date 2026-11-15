@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS "Active uniform photos public" ON storage.objects;
