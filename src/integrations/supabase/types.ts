@@ -121,6 +121,57 @@ export type Database = {
           },
         ]
       }
+      parent_children: {
+        Row: {
+          created_at: string
+          gender: string
+          id: string
+          level: string
+          name: string
+          parent_id: string
+        }
+        Insert: {
+          created_at?: string
+          gender: string
+          id?: string
+          level?: string
+          name: string
+          parent_id?: string
+        }
+        Update: {
+          created_at?: string
+          gender?: string
+          id?: string
+          level?: string
+          name?: string
+          parent_id?: string
+        }
+        Relationships: []
+      }
+      parent_profiles: {
+        Row: {
+          created_at: string
+          full_name: string
+          updated_at: string
+          user_id: string
+          whatsapp: string
+        }
+        Insert: {
+          created_at?: string
+          full_name?: string
+          updated_at?: string
+          user_id: string
+          whatsapp?: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string
+          updated_at?: string
+          user_id?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
       payments: {
         Row: {
           amount: number
@@ -452,6 +503,83 @@ export type Database = {
         }
         Relationships: []
       }
+      uniform_order_notes: {
+        Row: {
+          notes: string
+          order_id: string
+          updated_at: string
+        }
+        Insert: {
+          notes?: string
+          order_id: string
+          updated_at?: string
+        }
+        Update: {
+          notes?: string
+          order_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "uniform_order_notes_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "uniform_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      uniform_orders: {
+        Row: {
+          child_gender: string
+          child_id: string | null
+          child_level: string
+          child_name: string
+          created_at: string
+          id: string
+          items: Json
+          order_number: string
+          parent_id: string
+          parent_name: string
+          parent_whatsapp: string
+          status: string
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          child_gender?: string
+          child_id?: string | null
+          child_level?: string
+          child_name: string
+          created_at?: string
+          id?: string
+          items: Json
+          order_number: string
+          parent_id: string
+          parent_name: string
+          parent_whatsapp: string
+          status?: string
+          total: number
+          updated_at?: string
+        }
+        Update: {
+          child_gender?: string
+          child_id?: string | null
+          child_level?: string
+          child_name?: string
+          created_at?: string
+          id?: string
+          items?: Json
+          order_number?: string
+          parent_id?: string
+          parent_name?: string
+          parent_whatsapp?: string
+          status?: string
+          total?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       uniform_shop_settings: {
         Row: {
           airtel_name: string
@@ -643,6 +771,7 @@ export type Database = {
           student_id: string
         }[]
       }
+      cancel_uniform_order: { Args: { _order_id: string }; Returns: boolean }
       has_any_role: {
         Args: {
           _roles: Database["public"]["Enums"]["app_role"][]
@@ -660,6 +789,13 @@ export type Database = {
       is_class_teacher: {
         Args: { _class_id: string; _user_id: string }
         Returns: boolean
+      }
+      place_uniform_order: {
+        Args: { _child_id: string; _lines: Json }
+        Returns: {
+          id: string
+          order_number: string
+        }[]
       }
     }
     Enums: {

@@ -18,4 +18,15 @@ export function enquiryLines(lines:EnquiryLine[],items:Item[]) {
  return lines.flatMap(line=>{const item=items.find(i=>i.id===line.id);const size=item?.sizes.find(s=>s.label===line.size);if(!item||!size)return [];return [{...line,item,variant:size,available:item.active&&size.status!=='Out of stock'}];});
 }
 export function enquiryMessage(lines:ReturnType<typeof enquiryLines>) {const available=lines.filter(l=>l.available);return ["Hello Ranchdale Academy, I'd like to order:",...available.map(l=>`${l.quantity}x ${l.item.name} (size ${l.size}) ${price(l.variant.price)} each — ${price(l.quantity*l.variant.price)}`),`Total ${price(available.reduce((t,l)=>t+l.quantity*l.variant.price,0))}`,"Child's name and class: ___"].join('\n');}
-export function shopHead(title:string,description:string) {return {meta:[{title:`${title} | Ranchdale Academy`},{name:'description',content:description},{property:'og:title',content:`${title} | Ranchdale Academy`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]};}
+export function shopHead(title:string,description:string) {return {meta:[{title:`${title} | Ranchdale Academy`},{name:'description',content:description},{property:'og:title',content:`${title} | Ranchdale Academy`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]};}export const orderStatuses = ['Awaiting payment','Payment received','Ready for collection','Collected','Cancelled'] as const;
+export type OrderStatus = typeof orderStatuses[number];
+export const orderItemSchema = z.object({id:z.string(),name:z.string(),size:z.string(),quantity:z.number(),price:z.number()});
+export type OrderItem = z.infer<typeof orderItemSchema>;
+export type OrderSummary = {order_number:string;parent_name:string;child_name:string;total:number;items:OrderItem[]};
+export function parseOrderItems(value:unknown):OrderItem[] {return z.array(orderItemSchema).catch([]).parse(value);}
+export function canParentCancel(status:string) {return status==='Awaiting payment';}
+export function orderWhatsappMessage(order:OrderSummary,kind:'order'|'proof') {
+ const head=kind==='order'?`Hello Ranchdale Academy, I have placed uniform order ${order.order_number}.`:`Hello Ranchdale Academy, here is my proof of payment for uniform order ${order.order_number}.`;
+ const lines=kind==='order'?order.items.map(i=>`${i.quantity}x ${i.name} (size ${i.size}) ${price(i.price)} each`):[];
+ return [head,...lines,`Parent: ${order.parent_name}`,`Child: ${order.child_name}`,`Total: ${price(order.total)}`].join('\n');
+}
