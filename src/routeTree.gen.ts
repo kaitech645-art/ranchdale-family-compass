@@ -20,9 +20,15 @@ import { Route as AuthenticatedStaffRouteImport } from './routes/_authenticated/
 import { Route as StaffLoginRouteImport } from './routes/staff_.login'
 import { Route as UniformsIndexRouteImport } from './routes/uniforms.index'
 import { Route as UniformsIdRouteImport } from './routes/uniforms.$id'
+import { Route as UniformsAccountRouteImport } from './routes/uniforms.account'
+import { Route as UniformsCheckoutRouteImport } from './routes/uniforms.checkout'
 import { Route as UniformsHowToOrderRouteImport } from './routes/uniforms.how-to-order'
+import { Route as UniformsOrdersRouteImport } from './routes/uniforms.orders'
+import { Route as AuthenticatedStaffOrdersRouteImport } from './routes/_authenticated/staff_.orders'
 import { Route as AuthenticatedStaffPasswordRouteImport } from './routes/_authenticated/staff_.password'
 import { Route as AuthenticatedStaffSettingsRouteImport } from './routes/_authenticated/staff_.settings'
+import { Route as UniformsOrdersIndexRouteImport } from './routes/uniforms.orders.index'
+import { Route as UniformsOrdersIdRouteImport } from './routes/uniforms.orders.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -78,11 +84,32 @@ const UniformsIdRoute = UniformsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => UniformsRoute,
 } as any)
+const UniformsAccountRoute = UniformsAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => UniformsRoute,
+} as any)
+const UniformsCheckoutRoute = UniformsCheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => UniformsRoute,
+} as any)
 const UniformsHowToOrderRoute = UniformsHowToOrderRouteImport.update({
   id: '/how-to-order',
   path: '/how-to-order',
   getParentRoute: () => UniformsRoute,
 } as any)
+const UniformsOrdersRoute = UniformsOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => UniformsRoute,
+} as any)
+const AuthenticatedStaffOrdersRoute =
+  AuthenticatedStaffOrdersRouteImport.update({
+    id: '/staff_/orders',
+    path: '/staff/orders',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedStaffPasswordRoute =
   AuthenticatedStaffPasswordRouteImport.update({
     id: '/staff_/password',
@@ -95,6 +122,16 @@ const AuthenticatedStaffSettingsRoute =
     path: '/staff/settings',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const UniformsOrdersIndexRoute = UniformsOrdersIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => UniformsOrdersRoute,
+} as any)
+const UniformsOrdersIdRoute = UniformsOrdersIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => UniformsOrdersRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -106,10 +143,16 @@ export interface FileRoutesByFullPath {
   '/staff': typeof AuthenticatedStaffRoute
   '/staff/login': typeof StaffLoginRoute
   '/uniforms/$id': typeof UniformsIdRoute
+  '/uniforms/account': typeof UniformsAccountRoute
+  '/uniforms/checkout': typeof UniformsCheckoutRoute
   '/uniforms/how-to-order': typeof UniformsHowToOrderRoute
+  '/uniforms/orders': typeof UniformsOrdersRouteWithChildren
   '/uniforms/': typeof UniformsIndexRoute
+  '/staff/orders': typeof AuthenticatedStaffOrdersRoute
   '/staff/password': typeof AuthenticatedStaffPasswordRoute
   '/staff/settings': typeof AuthenticatedStaffSettingsRoute
+  '/uniforms/orders/$id': typeof UniformsOrdersIdRoute
+  '/uniforms/orders/': typeof UniformsOrdersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -120,10 +163,15 @@ export interface FileRoutesByTo {
   '/staff': typeof AuthenticatedStaffRoute
   '/staff/login': typeof StaffLoginRoute
   '/uniforms/$id': typeof UniformsIdRoute
+  '/uniforms/account': typeof UniformsAccountRoute
+  '/uniforms/checkout': typeof UniformsCheckoutRoute
   '/uniforms/how-to-order': typeof UniformsHowToOrderRoute
   '/uniforms': typeof UniformsIndexRoute
+  '/staff/orders': typeof AuthenticatedStaffOrdersRoute
   '/staff/password': typeof AuthenticatedStaffPasswordRoute
   '/staff/settings': typeof AuthenticatedStaffSettingsRoute
+  '/uniforms/orders/$id': typeof UniformsOrdersIdRoute
+  '/uniforms/orders': typeof UniformsOrdersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -137,10 +185,16 @@ export interface FileRoutesById {
   '/_authenticated/staff': typeof AuthenticatedStaffRoute
   '/staff_/login': typeof StaffLoginRoute
   '/uniforms/$id': typeof UniformsIdRoute
+  '/uniforms/account': typeof UniformsAccountRoute
+  '/uniforms/checkout': typeof UniformsCheckoutRoute
   '/uniforms/how-to-order': typeof UniformsHowToOrderRoute
+  '/uniforms/orders': typeof UniformsOrdersRouteWithChildren
   '/uniforms/': typeof UniformsIndexRoute
+  '/_authenticated/staff_/orders': typeof AuthenticatedStaffOrdersRoute
   '/_authenticated/staff_/password': typeof AuthenticatedStaffPasswordRoute
   '/_authenticated/staff_/settings': typeof AuthenticatedStaffSettingsRoute
+  '/uniforms/orders/$id': typeof UniformsOrdersIdRoute
+  '/uniforms/orders/': typeof UniformsOrdersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -154,10 +208,16 @@ export interface FileRouteTypes {
     | '/staff'
     | '/staff/login'
     | '/uniforms/$id'
+    | '/uniforms/account'
+    | '/uniforms/checkout'
     | '/uniforms/how-to-order'
+    | '/uniforms/orders'
     | '/uniforms/'
+    | '/staff/orders'
     | '/staff/password'
     | '/staff/settings'
+    | '/uniforms/orders/$id'
+    | '/uniforms/orders/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -168,10 +228,15 @@ export interface FileRouteTypes {
     | '/staff'
     | '/staff/login'
     | '/uniforms/$id'
+    | '/uniforms/account'
+    | '/uniforms/checkout'
     | '/uniforms/how-to-order'
     | '/uniforms'
+    | '/staff/orders'
     | '/staff/password'
     | '/staff/settings'
+    | '/uniforms/orders/$id'
+    | '/uniforms/orders'
   id:
     | '__root__'
     | '/'
@@ -184,10 +249,16 @@ export interface FileRouteTypes {
     | '/_authenticated/staff'
     | '/staff_/login'
     | '/uniforms/$id'
+    | '/uniforms/account'
+    | '/uniforms/checkout'
     | '/uniforms/how-to-order'
+    | '/uniforms/orders'
     | '/uniforms/'
+    | '/_authenticated/staff_/orders'
     | '/_authenticated/staff_/password'
     | '/_authenticated/staff_/settings'
+    | '/uniforms/orders/$id'
+    | '/uniforms/orders/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -279,12 +350,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UniformsIdRouteImport
       parentRoute: typeof UniformsRoute
     }
+    '/uniforms/account': {
+      id: '/uniforms/account'
+      path: '/account'
+      fullPath: '/uniforms/account'
+      preLoaderRoute: typeof UniformsAccountRouteImport
+      parentRoute: typeof UniformsRoute
+    }
+    '/uniforms/checkout': {
+      id: '/uniforms/checkout'
+      path: '/checkout'
+      fullPath: '/uniforms/checkout'
+      preLoaderRoute: typeof UniformsCheckoutRouteImport
+      parentRoute: typeof UniformsRoute
+    }
     '/uniforms/how-to-order': {
       id: '/uniforms/how-to-order'
       path: '/how-to-order'
       fullPath: '/uniforms/how-to-order'
       preLoaderRoute: typeof UniformsHowToOrderRouteImport
       parentRoute: typeof UniformsRoute
+    }
+    '/uniforms/orders': {
+      id: '/uniforms/orders'
+      path: '/orders'
+      fullPath: '/uniforms/orders'
+      preLoaderRoute: typeof UniformsOrdersRouteImport
+      parentRoute: typeof UniformsRoute
+    }
+    '/_authenticated/staff_/orders': {
+      id: '/_authenticated/staff_/orders'
+      path: '/staff/orders'
+      fullPath: '/staff/orders'
+      preLoaderRoute: typeof AuthenticatedStaffOrdersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/staff_/password': {
       id: '/_authenticated/staff_/password'
@@ -300,12 +399,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/uniforms/orders/': {
+      id: '/uniforms/orders/'
+      path: '/'
+      fullPath: '/uniforms/orders/'
+      preLoaderRoute: typeof UniformsOrdersIndexRouteImport
+      parentRoute: typeof UniformsOrdersRoute
+    }
+    '/uniforms/orders/$id': {
+      id: '/uniforms/orders/$id'
+      path: '/$id'
+      fullPath: '/uniforms/orders/$id'
+      preLoaderRoute: typeof UniformsOrdersIdRouteImport
+      parentRoute: typeof UniformsOrdersRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedStaffRoute: typeof AuthenticatedStaffRoute
+  AuthenticatedStaffOrdersRoute: typeof AuthenticatedStaffOrdersRoute
   AuthenticatedStaffPasswordRoute: typeof AuthenticatedStaffPasswordRoute
   AuthenticatedStaffSettingsRoute: typeof AuthenticatedStaffSettingsRoute
 }
@@ -313,6 +427,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedStaffRoute: AuthenticatedStaffRoute,
+  AuthenticatedStaffOrdersRoute: AuthenticatedStaffOrdersRoute,
   AuthenticatedStaffPasswordRoute: AuthenticatedStaffPasswordRoute,
   AuthenticatedStaffSettingsRoute: AuthenticatedStaffSettingsRoute,
 }
@@ -320,15 +435,35 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface UniformsOrdersRouteChildren {
+  UniformsOrdersIdRoute: typeof UniformsOrdersIdRoute
+  UniformsOrdersIndexRoute: typeof UniformsOrdersIndexRoute
+}
+
+const UniformsOrdersRouteChildren: UniformsOrdersRouteChildren = {
+  UniformsOrdersIdRoute: UniformsOrdersIdRoute,
+  UniformsOrdersIndexRoute: UniformsOrdersIndexRoute,
+}
+
+const UniformsOrdersRouteWithChildren = UniformsOrdersRoute._addFileChildren(
+  UniformsOrdersRouteChildren,
+)
+
 interface UniformsRouteChildren {
   UniformsIdRoute: typeof UniformsIdRoute
+  UniformsAccountRoute: typeof UniformsAccountRoute
+  UniformsCheckoutRoute: typeof UniformsCheckoutRoute
   UniformsHowToOrderRoute: typeof UniformsHowToOrderRoute
+  UniformsOrdersRoute: typeof UniformsOrdersRouteWithChildren
   UniformsIndexRoute: typeof UniformsIndexRoute
 }
 
 const UniformsRouteChildren: UniformsRouteChildren = {
   UniformsIdRoute: UniformsIdRoute,
+  UniformsAccountRoute: UniformsAccountRoute,
+  UniformsCheckoutRoute: UniformsCheckoutRoute,
   UniformsHowToOrderRoute: UniformsHowToOrderRoute,
+  UniformsOrdersRoute: UniformsOrdersRouteWithChildren,
   UniformsIndexRoute: UniformsIndexRoute,
 }
 
