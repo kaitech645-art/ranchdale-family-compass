@@ -24,6 +24,9 @@ export const orderItemSchema = z.object({id:z.string(),name:z.string(),size:z.st
 export type OrderItem = z.infer<typeof orderItemSchema>;
 export type OrderSummary = {order_number:string;parent_name:string;child_name:string;total:number;items:OrderItem[]};
 export function parseOrderItems(value:unknown):OrderItem[] {return z.array(orderItemSchema).catch([]).parse(value);}
+export const parentProfileSchema=z.object({full_name:z.string().trim().min(1).max(120),whatsapp:z.string().regex(/^(\+?260|0)\d{9}$/,'Enter a valid Zambian WhatsApp number')});
+export const childSchema=z.object({id:z.string().uuid().optional(),name:z.string().trim().min(1).max(120),level:z.string().trim().min(1).max(80),gender:z.enum(['Boy','Girl'])});
+export const orderLinesSchema=z.array(z.object({id:z.string().uuid(),size:z.string().min(1),quantity:z.number().int().min(1).max(50)})).min(1).max(40);
 export function canParentCancel(status:string) {return status==='Awaiting payment';}
 export function orderWhatsappMessage(order:OrderSummary,kind:'order'|'proof') {
  const head=kind==='order'?`Hello Ranchdale Academy, I have placed uniform order ${order.order_number}.`:`Hello Ranchdale Academy, here is my proof of payment for uniform order ${order.order_number}.`;

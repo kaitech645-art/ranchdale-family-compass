@@ -1,5 +1,6 @@
 // School WhatsApp number in international format, digits only (+260 972 235 211).
 export const SCHOOL_WHATSAPP_NUMBER = "260972235211";
+export const SCHOOL_PHONE_DISPLAY = "+260 972 235 211";
 
 export function whatsappLink(message?: string): string {
   const base = `https://wa.me/${SCHOOL_WHATSAPP_NUMBER}`;
