@@ -16,6 +16,7 @@
 - WhatsApp links are built only through `src/lib/whatsapp.ts` (covered by `src/test/whatsapp.test.ts`). Why: one source for the school number and prefilled messages.
 - Photos and logo are CDN asset pointers in `src/assets/*.asset.json`; the favicon is a real file in `public/`. Why: keep the repo light.
 - Uniform inventory and shop settings are database-backed; sizes and photo paths are stored atomically with each item, with active-only public reads and role-checked staff writes. Why: shop editing must not change the static school site or expose hidden stock.
-- Uniform enquiries are browser-local only and WhatsApp URLs use the shared helper with the shop's configured number. Why: ordering has no checkout or parent accounts.
+- Bags remain browser-local; private profiles, children and orders use authenticated server functions and owner-scoped RLS, with price validation in the order RPC. Why: parents cannot expose another family's records or submit client-controlled prices.
+- Parent account and order screens are public routes with inline sign-in states; staff order management stays under the managed authenticated layout. Why: browsing remains open while every private operation independently verifies identity.
 
 - Shop staff pages live under the managed authenticated layout at /staff and /staff/settings, with browser uploads to private storage. Why: staff editing remains separate from public shop reads.
