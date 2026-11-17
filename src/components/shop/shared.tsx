@@ -38,7 +38,7 @@ export function ShopLayout() {
  const resolved=enquiryLines(lines,data.items);const total=resolved.filter(l=>l.available).reduce((t,l)=>t+l.quantity*l.variant.price,0);const stale=resolved.length!==lines.length||resolved.some(l=>!l.available);const count=lines.reduce((t,l)=>t+l.quantity,0);
  function change(id:string,size:string,quantity:number){setLines(old=>quantity<=0?old.filter(l=>l.id!==id||l.size!==size):old.map(l=>l.id===id&&l.size===size?{...l,quantity:Math.min(quantity,50)}:l));}
  function add(item:Item,size:string,quantity:number){const variant=item.sizes.find(s=>s.label===size);if(!variant||variant.status==='Out of stock')return;setLines(old=>{const found=old.find(l=>l.id===item.id&&l.size===size);return found?old.map(l=>l===found?{...l,quantity:Math.min(l.quantity+quantity,50)}:l):[...old,{id:item.id,size,quantity}];});setOpen(true);}
- function search(e:React.FormEvent){e.preventDefault();setSearching(false);void navigate({to:'/uniforms',search:{q:q.trim()||undefined}});}
+ function search(e:React.FormEvent){e.preventDefault();setSearching(false);void navigate({to:'/uniforms',search:q.trim()?{q:q.trim()}:{}});}
  const disabled=!resolved.length||stale;
  return <ShopContext.Provider value={{add,lines,clear:()=>setLines([]),user,ready,openBag:()=>setOpen(true)}}><div className="shop-theme min-h-dvh bg-background text-foreground">
   <div className="bg-ink px-4 py-2 text-center text-[11px] tracking-[0.14em] text-ink-foreground uppercase">Collect at school · Pay by Airtel Money</div>
