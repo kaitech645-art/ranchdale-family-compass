@@ -22,7 +22,7 @@ function Breakdown({title,headers,rows}:{title:string;headers:string[];rows:(str
  return <section className="min-w-0 border-t pt-6 print:break-inside-avoid"><h2 className="mb-4 text-xl">{title}</h2><div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b text-xs text-muted-foreground">{headers.map(h=><th key={h} className="px-2 py-3 font-medium">{h}</th>)}</tr></thead><tbody>{rows.map((row,i)=><tr key={i} className="border-b border-border/60">{row.map((cell,j)=><td key={j} className={`px-2 py-3 ${j>0?'whitespace-nowrap tabular-nums':''}`}>{cell}</td>)}</tr>)}</tbody></table>{!rows.length&&<p className="py-8 text-sm text-muted-foreground">No sales in this period.</p>}</div></section>;
 }
 export function Reports() {
- const search=useSearch({from:'/_authenticated/staff_/reports'});const navigate=useNavigate({from:'/_authenticated/staff_/reports'});
+ const search=useSearch({from:'/_authenticated/staff_/reports'});const navigate=useNavigate({from:'/staff/reports'});
  const {data}=useSuspenseQuery(reportsQuery(search.month));const month=data.month;const ytd=search.period==='ytd';
  const selected=data.orders.filter(o=>inPeriod(o,month,ytd));
  const previousMonth=ytd?shiftMonth(month,-12):shiftMonth(month,-1);const previous=data.orders.filter(o=>inPeriod(o,previousMonth,ytd));

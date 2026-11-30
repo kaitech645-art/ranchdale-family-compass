@@ -1,6 +1,6 @@
-import { parseOrderItems } from './model';
+import { parseOrderItems, type OrderItem } from './model';
 
-export type ReportOrder = { id:string; order_number:string; created_at:string; parent_name:string; child_name:string; child_level:string; child_gender:string; items:unknown; total:number; status:string };
+export type ReportOrder = { id:string; order_number:string; created_at:string; parent_name:string; child_name:string; child_level:string; child_gender:string; items:OrderItem[]; total:number; status:string };
 export const PAID_STATUSES = ['Payment received', 'Ready for collection', 'Collected'];
 export function lusakaDate(value:string | Date) {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone:'Africa/Lusaka', year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(new Date(value));

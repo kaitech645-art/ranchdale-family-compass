@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { ORDER_READ_ROLES } from '@/lib/admin/roles';
 import { lusakaDate, type ReportOrder } from './reports';
-import { sizeSchema } from './model';
+import { sizeSchema, parseOrderItems } from './model';
 
 export const getReports=createServerFn({method:'POST'})
  .middleware([requireSupabaseAuth])
@@ -18,7 +18,7 @@ export const getReports=createServerFn({method:'POST'})
    for(let offset=0;;offset+=500){
      const result=await context.supabase.from('uniform_orders').select('id,order_number,created_at,parent_name,child_name,child_level,child_gender,items,total,status').gte('created_at',`${year-1}-01-01T00:00:00+02:00`).lt('created_at',`${year+1}-01-01T00:00:00+02:00`).order('created_at').order('id').range(offset,offset+499);
      if(result.error)throw new Error('Unable to load order reports');
-     orders.push(...result.data);if(result.data.length<500)break;
+     orders.push(...result.data.map(o=>({...o,items:parseOrderItems(o.items)})));if(result.data.length<500)break;
    }
    const stock:{id:string;name:string;size:string;status:string;active:boolean}[]=[];
    for(let offset=0;;offset+=500){
