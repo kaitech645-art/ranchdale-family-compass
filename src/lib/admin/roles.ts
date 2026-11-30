@@ -1,16 +1,17 @@
 // Who can open and change each part of the staff dashboard.
 // The database enforces the same rules; this file only decides what the screen shows.
 
-export type AppRole = "super_admin" | "headteacher" | "bursar" | "teacher";
+export type AppRole = "super_admin" | "headteacher" | "bursar" | "teacher" | "director";
 
 export const ROLE_LABELS: Record<AppRole, string> = {
   super_admin: "Super Admin",
   headteacher: "Headteacher",
   bursar: "Bursar",
   teacher: "Teacher",
+  director: "Director",
 };
 
-export const ALL_ROLES: AppRole[] = ["super_admin", "headteacher", "bursar", "teacher"];
+export const ALL_ROLES: AppRole[] = ["super_admin", "director", "headteacher", "bursar", "teacher"];
 
 export type ModuleKey =
   | "overview"
@@ -34,7 +35,7 @@ export const MODULE_ACCESS: Record<ModuleKey, AppRole[]> = {
   academics: ["super_admin", "headteacher", "teacher"],
   announcements: ["super_admin", "headteacher", "bursar", "teacher"],
   timetable: ["super_admin", "headteacher", "teacher"],
-  reports: ["super_admin", "headteacher", "bursar"],
+  reports: ["super_admin", "headteacher", "bursar", "teacher", "director"],
   users: ["super_admin"],
   settings: ["super_admin"],
 };
@@ -60,3 +61,8 @@ export function canEdit(roles: readonly AppRole[], action: EditAction): boolean 
 export function primaryRole(roles: readonly AppRole[]): AppRole | null {
   return ALL_ROLES.find((r) => roles.includes(r)) ?? null;
 }
+
+export const SHOP_EDIT_ROLES: AppRole[] = ['super_admin', 'headteacher', 'bursar', 'teacher'];
+export const ORDER_READ_ROLES: AppRole[] = [...SHOP_EDIT_ROLES, 'director'];
+export function canManageShop(roles: readonly AppRole[]) { return roles.some(r => SHOP_EDIT_ROLES.includes(r)); }
+export function canReadOrders(roles: readonly AppRole[]) { return roles.some(r => ORDER_READ_ROLES.includes(r)); }

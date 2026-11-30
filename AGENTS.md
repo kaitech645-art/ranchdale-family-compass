@@ -20,3 +20,4 @@
 - Parent account and order screens are public routes with inline sign-in states; staff order management stays under the managed authenticated layout. Why: browsing remains open while every private operation independently verifies identity.
 
 - Shop staff pages live under the managed authenticated layout at /staff and /staff/settings, with browser uploads to private storage. Why: staff editing remains separate from public shop reads.
+- Uniform reporting uses authenticated, RLS-scoped paginated reads and shared pure Lusaka-date aggregations; read-only staff roles never enter inventory/settings mutations. Why: reports include every existing order without granting editing privileges.
