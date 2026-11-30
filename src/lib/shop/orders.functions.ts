@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { childSchema, parentProfileSchema, orderLinesSchema, orderStatuses } from './model';
+import { ORDER_READ_ROLES } from '@/lib/admin/roles';
 
 export const getParentAccount=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
  const [profile,children]=await Promise.all([context.supabase.from('parent_profiles').select('*').eq('user_id',context.userId).maybeSingle(),context.supabase.from('parent_children').select('*').eq('parent_id',context.userId).order('created_at')]);
@@ -18,8 +19,11 @@ export const placeOrder=createServerFn({method:'POST'}).middleware([requireSupab
 export const getParentOrders=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{const r=await context.supabase.from('uniform_orders').select('*').eq('parent_id',context.userId).order('created_at',{ascending:false});if(r.error)throw new Error('Unable to load your orders');return r.data;});
 export const cancelOrder=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(input=>z.object({id:z.string().uuid()}).parse(input)).handler(async({data,context})=>{const r=await context.supabase.rpc('cancel_uniform_order',{_order_id:data.id});if(r.error)throw new Error(r.error.message);return true;});
 export const getStaffOrders=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
- const role=await context.supabase.rpc('has_any_role',{_user_id:context.userId,_roles:['super_admin','headteacher','bursar','teacher']});if(role.error||!role.data)throw new Error('Staff access required');
- const [orders,notes]=await Promise.all([context.supabase.from('uniform_orders').select('*').order('created_at',{ascending:false}),context.supabase.from('uniform_order_notes').select('*')]);if(orders.error||notes.error)throw new Error('Unable to load orders');return {orders:orders.data,notes:notes.data};
+ const role=await context.supabase.rpc('has_any_role',{_user_id:context.userId,_roles:ORDER_READ_ROLES});if(role.error||!role.data)throw new Error('Staff access required');
+ const orders=[];const notes=[];
+ for(let offset=0;;offset+=500){const r=await context.supabase.from('uniform_orders').select('*').order('created_at',{ascending:false}).order('id').range(offset,offset+499);if(r.error)throw new Error('Unable to load orders');orders.push(...r.data);if(r.data.length<500)break;}
+ for(let offset=0;;offset+=500){const r=await context.supabase.from('uniform_order_notes').select('*').order('order_id').range(offset,offset+499);if(r.error)throw new Error('Unable to load notes');notes.push(...r.data);if(r.data.length<500)break;}
+ return {orders,notes};
 });
 export const updateStaffOrder=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(input=>z.object({id:z.string().uuid(),status:z.enum(orderStatuses),notes:z.string().max(4000)}).parse(input)).handler(async({data,context})=>{
  const role=await context.supabase.rpc('has_any_role',{_user_id:context.userId,_roles:['super_admin','headteacher','bursar','teacher']});if(role.error||!role.data)throw new Error('Staff access required');

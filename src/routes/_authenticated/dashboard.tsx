@@ -1,11 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { meQuery } from '@/lib/admin/queries';
-import { adminHead } from '@/lib/admin/page';
+import { adminHead, loadModule } from '@/lib/admin/page';
 import { PageHeading, ModuleError, Missing } from '@/components/admin/shared';
 export const Route = createFileRoute('/_authenticated/dashboard')({
   head: () => adminHead('Overview'),
-  loader: ({ context }) => context.queryClient.ensureQueryData(meQuery),
+  loader: ({ context }) => loadModule(context.queryClient,'overview'),
   errorComponent: ({ error }) => <ModuleError error={error} />,
   notFoundComponent: Missing,
   component: Overview,
