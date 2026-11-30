@@ -26,6 +26,7 @@ import { Route as UniformsHowToOrderRouteImport } from './routes/uniforms.how-to
 import { Route as UniformsOrdersRouteImport } from './routes/uniforms.orders'
 import { Route as AuthenticatedStaffOrdersRouteImport } from './routes/_authenticated/staff_.orders'
 import { Route as AuthenticatedStaffPasswordRouteImport } from './routes/_authenticated/staff_.password'
+import { Route as AuthenticatedStaffReportsRouteImport } from './routes/_authenticated/staff_.reports'
 import { Route as AuthenticatedStaffSettingsRouteImport } from './routes/_authenticated/staff_.settings'
 import { Route as UniformsOrdersIndexRouteImport } from './routes/uniforms.orders.index'
 import { Route as UniformsOrdersIdRouteImport } from './routes/uniforms.orders.$id'
@@ -116,6 +117,12 @@ const AuthenticatedStaffPasswordRoute =
     path: '/staff/password',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedStaffReportsRoute =
+  AuthenticatedStaffReportsRouteImport.update({
+    id: '/staff_/reports',
+    path: '/staff/reports',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedStaffSettingsRoute =
   AuthenticatedStaffSettingsRouteImport.update({
     id: '/staff_/settings',
@@ -150,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/uniforms/': typeof UniformsIndexRoute
   '/staff/orders': typeof AuthenticatedStaffOrdersRoute
   '/staff/password': typeof AuthenticatedStaffPasswordRoute
+  '/staff/reports': typeof AuthenticatedStaffReportsRoute
   '/staff/settings': typeof AuthenticatedStaffSettingsRoute
   '/uniforms/orders/$id': typeof UniformsOrdersIdRoute
   '/uniforms/orders/': typeof UniformsOrdersIndexRoute
@@ -169,6 +177,7 @@ export interface FileRoutesByTo {
   '/uniforms': typeof UniformsIndexRoute
   '/staff/orders': typeof AuthenticatedStaffOrdersRoute
   '/staff/password': typeof AuthenticatedStaffPasswordRoute
+  '/staff/reports': typeof AuthenticatedStaffReportsRoute
   '/staff/settings': typeof AuthenticatedStaffSettingsRoute
   '/uniforms/orders/$id': typeof UniformsOrdersIdRoute
   '/uniforms/orders': typeof UniformsOrdersIndexRoute
@@ -192,6 +201,7 @@ export interface FileRoutesById {
   '/uniforms/': typeof UniformsIndexRoute
   '/_authenticated/staff_/orders': typeof AuthenticatedStaffOrdersRoute
   '/_authenticated/staff_/password': typeof AuthenticatedStaffPasswordRoute
+  '/_authenticated/staff_/reports': typeof AuthenticatedStaffReportsRoute
   '/_authenticated/staff_/settings': typeof AuthenticatedStaffSettingsRoute
   '/uniforms/orders/$id': typeof UniformsOrdersIdRoute
   '/uniforms/orders/': typeof UniformsOrdersIndexRoute
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
     | '/uniforms/'
     | '/staff/orders'
     | '/staff/password'
+    | '/staff/reports'
     | '/staff/settings'
     | '/uniforms/orders/$id'
     | '/uniforms/orders/'
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '/uniforms'
     | '/staff/orders'
     | '/staff/password'
+    | '/staff/reports'
     | '/staff/settings'
     | '/uniforms/orders/$id'
     | '/uniforms/orders'
@@ -256,6 +268,7 @@ export interface FileRouteTypes {
     | '/uniforms/'
     | '/_authenticated/staff_/orders'
     | '/_authenticated/staff_/password'
+    | '/_authenticated/staff_/reports'
     | '/_authenticated/staff_/settings'
     | '/uniforms/orders/$id'
     | '/uniforms/orders/'
@@ -392,6 +405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffPasswordRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/staff_/reports': {
+      id: '/_authenticated/staff_/reports'
+      path: '/staff/reports'
+      fullPath: '/staff/reports'
+      preLoaderRoute: typeof AuthenticatedStaffReportsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/staff_/settings': {
       id: '/_authenticated/staff_/settings'
       path: '/staff/settings'
@@ -421,6 +441,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStaffRoute: typeof AuthenticatedStaffRoute
   AuthenticatedStaffOrdersRoute: typeof AuthenticatedStaffOrdersRoute
   AuthenticatedStaffPasswordRoute: typeof AuthenticatedStaffPasswordRoute
+  AuthenticatedStaffReportsRoute: typeof AuthenticatedStaffReportsRoute
   AuthenticatedStaffSettingsRoute: typeof AuthenticatedStaffSettingsRoute
 }
 
@@ -429,6 +450,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStaffRoute: AuthenticatedStaffRoute,
   AuthenticatedStaffOrdersRoute: AuthenticatedStaffOrdersRoute,
   AuthenticatedStaffPasswordRoute: AuthenticatedStaffPasswordRoute,
+  AuthenticatedStaffReportsRoute: AuthenticatedStaffReportsRoute,
   AuthenticatedStaffSettingsRoute: AuthenticatedStaffSettingsRoute,
 }
 
