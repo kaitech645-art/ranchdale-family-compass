@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { assetUrl, sitePath, SHOP_URL, STAFF_LOGIN_URL } from "@/lib/site-links";
 import { Mail, MapPin, Phone, Shirt } from "lucide-react";
 
 import logoDark from "@/assets/ranchdale-logo-dark-clean.jpg.asset.json";
@@ -89,7 +89,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-6 md:grid-cols-3">
         <div>
           <img
-            src={logoDark.url}
+            src={assetUrl(logoDark)}
             alt="Ranchdale Academy"
             width={715}
             height={380}
@@ -103,16 +103,16 @@ export function Footer() {
           <ul className="mt-4 grid grid-cols-2 gap-2 text-sm">
             {navLinks.map((l) => (
               <li key={l.id}>
-                <a href={`/#${l.id}`} className="text-ink-muted hover:text-ink-foreground">
+                <a href={sitePath(`#${l.id}`)} className="text-ink-muted hover:text-ink-foreground">
                   {l.label}
                 </a>
               </li>
             ))}
           </ul>
           <Button asChild variant="cta" size="pill" className="mt-5">
-            <Link to="/uniforms">
+            <a href={SHOP_URL}>
               <Shirt /> Uniform Shop
-            </Link>
+            </a>
           </Button>
         </div>
         <div>
@@ -155,9 +155,9 @@ export function Footer() {
       <div className="border-t border-ink-line">
         <p className="mx-auto max-w-6xl px-5 py-5 pb-24 text-center text-xs text-ink-muted sm:px-6 sm:pb-5">
           © {year} {school.name}. {school.tagline}.{" "}
-          <Link to="/auth" className="underline-offset-2 hover:text-ink-foreground hover:underline">
+          <a href={STAFF_LOGIN_URL} className="underline-offset-2 hover:text-ink-foreground hover:underline">
             Staff login
-          </Link>
+          </a>
         </p>
       </div>
     </footer>

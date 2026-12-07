@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { assetUrl, SHOP_URL } from "@/lib/site-links";
 import { ArrowDown, Shirt, Sparkles } from "lucide-react";
 
 import heroPhoto from "@/assets/pupils-writing-classroom.jpg.asset.json";
@@ -12,7 +12,7 @@ export function Hero() {
   return (
     <section id="top" className="relative isolate overflow-hidden bg-ink pt-16">
       <img
-        src={heroPhoto.url}
+        src={assetUrl(heroPhoto)}
         alt="Ranchdale Academy pupils in green uniforms writing in their exercise books"
         width={715}
         height={402}
@@ -42,9 +42,9 @@ export function Hero() {
             </a>
           </Button>
           <Button asChild variant="glass" size="xl">
-            <Link to="/uniforms">
+            <a href={SHOP_URL}>
               <Shirt /> Uniform Shop
-            </Link>
+            </a>
           </Button>
         </div>
         <a

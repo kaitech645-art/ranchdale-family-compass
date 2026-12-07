@@ -6,10 +6,17 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// GitHub Pages build: BASE_PATH is set by .github/workflows/deploy.yml (e.g. "/repo-name/").
+const base = process.env["BASE_PATH"] || "/";
+const githubPages = Boolean(process.env["BASE_PATH"]);
+
 export default defineConfig({
+  vite: { base },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    // GitHub Pages is static hosting: emit a client-only SPA shell.
+    ...(githubPages ? { spa: { enabled: true } } : {}),
   },
 });

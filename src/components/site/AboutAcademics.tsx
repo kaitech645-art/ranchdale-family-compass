@@ -1,3 +1,4 @@
+import { assetUrl } from "@/lib/site-links";
 import {
   Baby,
   BookOpenText,
@@ -27,7 +28,7 @@ export function About() {
           <Reveal className="relative order-2 lg:order-1">
             <div className="grid grid-cols-5 gap-3">
               <img
-                src={framePhoto.url}
+                src={assetUrl(framePhoto)}
                 alt="Smiling Ranchdale pupil holding a Back to School photo frame"
                 width={715}
                 height={950}
@@ -36,7 +37,7 @@ export function About() {
               />
               <div className="col-span-2 flex flex-col gap-3 pt-10">
                 <img
-                  src={prayerPhoto.url}
+                  src={assetUrl(prayerPhoto)}
                   alt="Learners in a quiet moment of morning prayer"
                   width={715}
                   height={536}

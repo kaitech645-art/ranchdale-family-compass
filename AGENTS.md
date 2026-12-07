@@ -21,3 +21,4 @@
 
 - Shop staff pages live under the managed authenticated layout at /staff and /staff/settings, with browser uploads to private storage. Why: staff editing remains separate from public shop reads.
 - Uniform reporting uses authenticated, RLS-scoped paginated reads and shared pure Lusaka-date aggregations; read-only staff roles never enter inventory/settings mutations. Why: reports include every existing order without granting editing privileges.
+- GitHub Pages copy: `.github/workflows/deploy.yml` builds with BASE_PATH (SPA mode, `dist/client`); site links/assets go through `src/lib/site-links.ts`, and the shop/staff links point at Lovable hosting. Why: Pages is static and cannot run accounts, orders or server functions.
