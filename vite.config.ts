@@ -7,11 +7,13 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 // GitHub Pages build: BASE_PATH is set by .github/workflows/deploy.yml (e.g. "/repo-name/").
-const base = process.env["BASE_PATH"] || "/";
-const githubPages = Boolean(process.env["BASE_PATH"]);
+const vercel = process.env["VERCEL"] === "1";
+const base = vercel ? "/" : process.env["BASE_PATH"] || "/";
+const githubPages = !vercel && Boolean(process.env["BASE_PATH"]);
 
 export default defineConfig({
   vite: { base },
+  ...(vercel ? { nitro: { preset: "vercel" } } : {}),
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

@@ -28,6 +28,7 @@ import { Route as AuthenticatedStaffOrdersRouteImport } from './routes/_authenti
 import { Route as AuthenticatedStaffPasswordRouteImport } from './routes/_authenticated/staff_.password'
 import { Route as AuthenticatedStaffReportsRouteImport } from './routes/_authenticated/staff_.reports'
 import { Route as AuthenticatedStaffSettingsRouteImport } from './routes/_authenticated/staff_.settings'
+import { Route as ApiPublicUniformPhotosRouteImport } from './routes/api/public/uniform-photos'
 import { Route as UniformsOrdersIndexRouteImport } from './routes/uniforms.orders.index'
 import { Route as UniformsOrdersIdRouteImport } from './routes/uniforms.orders.$id'
 
@@ -129,6 +130,11 @@ const AuthenticatedStaffSettingsRoute =
     path: '/staff/settings',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicUniformPhotosRoute = ApiPublicUniformPhotosRouteImport.update({
+  id: '/api/public/uniform-photos',
+  path: '/api/public/uniform-photos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UniformsOrdersIndexRoute = UniformsOrdersIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -159,6 +165,7 @@ export interface FileRoutesByFullPath {
   '/staff/password': typeof AuthenticatedStaffPasswordRoute
   '/staff/reports': typeof AuthenticatedStaffReportsRoute
   '/staff/settings': typeof AuthenticatedStaffSettingsRoute
+  '/api/public/uniform-photos': typeof ApiPublicUniformPhotosRoute
   '/uniforms/orders/$id': typeof UniformsOrdersIdRoute
   '/uniforms/orders/': typeof UniformsOrdersIndexRoute
 }
@@ -179,6 +186,7 @@ export interface FileRoutesByTo {
   '/staff/password': typeof AuthenticatedStaffPasswordRoute
   '/staff/reports': typeof AuthenticatedStaffReportsRoute
   '/staff/settings': typeof AuthenticatedStaffSettingsRoute
+  '/api/public/uniform-photos': typeof ApiPublicUniformPhotosRoute
   '/uniforms/orders/$id': typeof UniformsOrdersIdRoute
   '/uniforms/orders': typeof UniformsOrdersIndexRoute
 }
@@ -203,6 +211,7 @@ export interface FileRoutesById {
   '/_authenticated/staff_/password': typeof AuthenticatedStaffPasswordRoute
   '/_authenticated/staff_/reports': typeof AuthenticatedStaffReportsRoute
   '/_authenticated/staff_/settings': typeof AuthenticatedStaffSettingsRoute
+  '/api/public/uniform-photos': typeof ApiPublicUniformPhotosRoute
   '/uniforms/orders/$id': typeof UniformsOrdersIdRoute
   '/uniforms/orders/': typeof UniformsOrdersIndexRoute
 }
@@ -227,6 +236,7 @@ export interface FileRouteTypes {
     | '/staff/password'
     | '/staff/reports'
     | '/staff/settings'
+    | '/api/public/uniform-photos'
     | '/uniforms/orders/$id'
     | '/uniforms/orders/'
   fileRoutesByTo: FileRoutesByTo
@@ -247,6 +257,7 @@ export interface FileRouteTypes {
     | '/staff/password'
     | '/staff/reports'
     | '/staff/settings'
+    | '/api/public/uniform-photos'
     | '/uniforms/orders/$id'
     | '/uniforms/orders'
   id:
@@ -270,6 +281,7 @@ export interface FileRouteTypes {
     | '/_authenticated/staff_/password'
     | '/_authenticated/staff_/reports'
     | '/_authenticated/staff_/settings'
+    | '/api/public/uniform-photos'
     | '/uniforms/orders/$id'
     | '/uniforms/orders/'
   fileRoutesById: FileRoutesById
@@ -282,6 +294,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   UniformsRoute: typeof UniformsRouteWithChildren
   StaffLoginRoute: typeof StaffLoginRoute
+  ApiPublicUniformPhotosRoute: typeof ApiPublicUniformPhotosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -419,6 +432,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStaffSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/uniform-photos': {
+      id: '/api/public/uniform-photos'
+      path: '/api/public/uniform-photos'
+      fullPath: '/api/public/uniform-photos'
+      preLoaderRoute: typeof ApiPublicUniformPhotosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/uniforms/orders/': {
       id: '/uniforms/orders/'
       path: '/'
@@ -501,6 +521,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   UniformsRoute: UniformsRouteWithChildren,
   StaffLoginRoute: StaffLoginRoute,
+  ApiPublicUniformPhotosRoute: ApiPublicUniformPhotosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

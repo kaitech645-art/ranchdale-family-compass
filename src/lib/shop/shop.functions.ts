@@ -11,9 +11,9 @@ export const getShop = createServerFn({method:'GET'}).handler(async()=>{
  const [products,settings]=await Promise.all([client.from('uniforms').select('*').eq('active',true).order('created_at'),client.from('uniform_shop_settings').select('*').eq('id',1).maybeSingle()]);
  if(products.error||settings.error)throw new Error('Unable to load the uniform shop');
  const paths=(products.data??[]).flatMap(p=>z.array(z.string()).parse(p.photos));
- const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const signed=paths.length?await supabaseAdmin.storage.from('uniform-photos').createSignedUrls(paths,3600):null;
  const base=import.meta.env['VITE_SUPABASE_URL'];
- const items=(products.data??[]).map(p=>({...itemSchema.parse(p),id:p.id,photoUrls:z.array(z.string()).parse(p.photos).map(path=>{const link=signed?.data?.find(s=>s.path===path)?.signedUrl;return link?link.replace(url,base):'';}).filter(Boolean)})) as Item[];
+ const {publicPhotoUrls}=await import('./photo-service.server');const signed=await publicPhotoUrls(paths,url,base);
+ const items=(products.data??[]).map(p=>({...itemSchema.parse(p),id:p.id,photoUrls:z.array(z.string()).parse(p.photos).map(path=>signed.find(s=>s.path===path)?.url??'').filter(Boolean)})) as Item[];
  return {items,settings:settings.data?settingsSchema.parse(settings.data):defaultSettings};
 });
 export const getStaffShop=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{

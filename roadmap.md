@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Vercel full app: same-domain links/auth, root assets, TanStack server preset, private photo service, tests and deployment checklist
+- [ ] Vercel deployment: user must publish the photo service, configure Vercel variables and allow the deployed domain in authentication settings
+
 - [x] GitHub Pages: base-path links/assets, shop/staff deep-link forwarding and tracked credential audit
 - [ ] GitHub Pages auth URL settings: user must edit the allowed redirects in More → Users → Auth settings → Advanced; direct full-app hosting remains unsupported on Pages
 

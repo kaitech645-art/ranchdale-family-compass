@@ -21,5 +21,6 @@
 
 - Shop staff pages live under the managed authenticated layout at /staff and /staff/settings, with browser uploads to private storage. Why: staff editing remains separate from public shop reads.
 - Uniform reporting uses authenticated, RLS-scoped paginated reads and shared pure Lusaka-date aggregations; read-only staff roles never enter inventory/settings mutations. Why: reports include every existing order without granting editing privileges.
-- GitHub Pages copy: `.github/workflows/deploy.yml` builds with BASE_PATH (SPA mode, `dist/client`); site links/assets go through `src/lib/site-links.ts`, and the shop/staff links point at Lovable hosting. Why: Pages is static and cannot run accounts, orders or server functions.
-- On GitHub Pages, root beforeLoad forwards deep links to the same path on the fixed published origin before any child loaders execute, preserving query and fragment. Why: refreshed shop, account, reset and staff URLs must not invoke unavailable Pages server functions.
+- Full-app navigation and auth return links stay on the current origin through site-links; Vercel uses the root base and Nitro Vercel preset. Why: accounts and server functions execute on the chosen host rather than redirecting to Lovable pages.
+- Public uploaded-photo signing stays on Lovable through an active-inventory-only service when the external host lacks the managed service key; authenticated storage operations retain user-scoped clients. Why: managed private credentials cannot be exported and hidden files must not become public.
+- GitHub Pages remains static-only and cannot host the full app. Why: Pages cannot execute authenticated server functions.
