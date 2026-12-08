@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] GitHub Pages: base-path links/assets, shop/staff deep-link forwarding and tracked credential audit
+- [ ] GitHub Pages auth URL settings: user must edit the allowed redirects in More → Users → Auth settings → Advanced; direct full-app hosting remains unsupported on Pages
+
 - [ ] Uniform Reports: monthly/YTD summaries, Lusaka dates, charts, breakdowns, CSV/print, read-only Director access and signed-in verification
 
 - [x] Uniform shop upgrade: parent accounts/profiles/children, private orders and confirmation, staff orders/status/notes/print/CSV, premium catalogue/product/bag, end-to-end verification

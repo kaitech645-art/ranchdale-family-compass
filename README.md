@@ -78,3 +78,27 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## GitHub Pages deployment
+
+School website: https://kaitech645-art.github.io/ranchdale-family-compass/
+
+In GitHub, open **Settings → Pages → Build and deployment → Source → GitHub Actions**. Then open **Actions → Deploy to GitHub Pages → Run workflow** on `main`. Future pushes to `main` deploy automatically.
+
+The workflow sets `BASE_PATH=/ranchdale-family-compass/`, builds the TanStack SPA shell into `dist/client`, copies `_shell.html` to `index.html` and `404.html`, and uploads only `dist/client` (not the server output or repository). GitHub's 404 fallback renders deep links, although GitHub still returns HTTP 404 for missing static files.
+
+GitHub Pages hosts the static school website only. Uniform Shop and Staff login open https://ranchdale-family-compass.lovable.app/uniforms and https://ranchdale-family-compass.lovable.app/staff/login. Direct shop, account, orders, password-reset and staff paths under the repository prefix forward to their matching published-app paths before loading private data. Query strings and fragments are preserved for auth return links; they must never be logged.
+
+Keep the Lovable app published: it runs accounts, orders, reports and image delivery. Changing allowed authentication URLs does not make GitHub Pages capable of running these services.
+
+### Authentication URLs — manual setting required
+
+Current Site URL: `https://ranchdale-family-compass.lovable.app`. The GitHub address was not in the allowed redirect list when checked. There is no agent tool for changing that list.
+
+In Lovable, open **More → Users → Auth settings → Advanced**. To allow email return links through GitHub, add `https://kaitech645-art.github.io/ranchdale-family-compass/**` under **Redirect URLs**, preserving the existing Lovable entries. The requested Site URL value is `https://kaitech645-art.github.io/ranchdale-family-compass/`, but keeping the published Lovable Site URL is recommended for this split-host setup. Sign-up confirmations and password resets already specify their published-app return addresses explicitly; login and private account operations take place on Lovable, not on GitHub Pages.
+
+### Repository credential audit
+
+No literal private credentials were detected in the tracked working-tree files. The managed `.env` contains only a public publishable database key, public endpoint and project identifiers; these are not private credentials. Server code references secret environment-variable names without embedding their values. This audit does not certify earlier commits or external GitHub settings.
+
+Never commit service-role/secret database keys, database passwords, `LOVABLE_API_KEY`, third-party private API keys, signing/encryption keys, webhook secrets, account passwords, access/refresh tokens, browser sessions or private account/order exports. Keep private values in Lovable's secret store or the appropriate host's protected secret settings; the managed `.env` must continue to contain public config only.
