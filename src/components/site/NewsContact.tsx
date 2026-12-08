@@ -1,7 +1,7 @@
-import { assetUrl, sitePath, SHOP_URL, STAFF_LOGIN_URL } from "@/lib/site-links";
+import { sitePath, SHOP_URL, STAFF_LOGIN_URL } from "@/lib/site-links";
 import { Mail, MapPin, Phone, Shirt } from "lucide-react";
 
-import logoDark from "@/assets/ranchdale-logo-dark-clean.jpg.asset.json";
+import logoDark from "@/assets/ranchdale-logo-dark-clean.jpg";
 import { Button } from "@/components/ui/button";
 import { navLinks, school } from "@/lib/site-content";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -89,7 +89,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-6 md:grid-cols-3">
         <div>
           <img
-            src={assetUrl(logoDark)}
+            src={logoDark}
             alt="Ranchdale Academy"
             width={715}
             height={380}

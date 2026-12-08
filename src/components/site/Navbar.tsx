@@ -1,8 +1,8 @@
-import { assetUrl, sitePath, SHOP_URL } from "@/lib/site-links";
+import { sitePath, SHOP_URL } from "@/lib/site-links";
 import { useEffect, useState } from "react";
 import { Menu, Shirt, X } from "lucide-react";
 
-import emblem from "@/assets/ranchdale-emblem.png.asset.json";
+import emblem from "@/assets/ranchdale-emblem.png";
 import { Button } from "@/components/ui/button";
 import { navLinks } from "@/lib/site-content";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -40,7 +40,7 @@ export function Navbar() {
       <nav className="mx-auto grid h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 sm:px-6 lg:flex lg:justify-between">
         <a href={sitePath("#top")} className="flex min-w-0 items-center gap-2.5" onClick={() => setOpen(false)}>
           <img
-            src={assetUrl(emblem)}
+            src={emblem}
             alt="Ranchdale Academy logo"
             width={241}
             height={205}

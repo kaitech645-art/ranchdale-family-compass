@@ -1,12 +1,11 @@
-import { assetUrl } from "@/lib/site-links";
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 
-import framePhoto from "@/assets/back-to-school-frame.jpg.asset.json";
-import prayerPhoto from "@/assets/morning-prayer-classroom.jpg.asset.json";
-import meetingPhoto from "@/assets/parent-teacher-meeting.jpg.asset.json";
-import writingPhoto from "@/assets/pupils-writing-classroom.jpg.asset.json";
-import playgroundPhoto from "@/assets/pupils-playground-smiles.jpg.asset.json";
+import framePhoto from "@/assets/back-to-school-frame.jpg";
+import prayerPhoto from "@/assets/morning-prayer-classroom.jpg";
+import meetingPhoto from "@/assets/parent-teacher-meeting.jpg";
+import writingPhoto from "@/assets/pupils-writing-classroom.jpg";
+import playgroundPhoto from "@/assets/pupils-playground-smiles.jpg";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
@@ -15,11 +14,11 @@ import { Reveal, SectionHeading } from "./primitives";
 // Real school photos only. Order and spans are chosen so the grid has no gaps
 // on phones (2 columns) and larger screens (3 columns).
 const photos = [
-  { src: assetUrl(writingPhoto), alt: "Pupils concentrating on their writing", w: 715, h: 402, span: "col-span-2" },
-  { src: assetUrl(framePhoto), alt: "Back to school celebration", w: 715, h: 950, span: "row-span-2" },
-  { src: assetUrl(meetingPhoto), alt: "Teacher meeting with a parent", w: 715, h: 950, span: "row-span-2" },
-  { src: assetUrl(prayerPhoto), alt: "Morning prayer in the classroom", w: 715, h: 536, span: "" },
-  { src: assetUrl(playgroundPhoto), alt: "Two smiling Ranchdale pupils on the playground", w: 720, h: 960, span: "md:col-span-2" },
+  { src: writingPhoto, alt: "Pupils concentrating on their writing", w: 715, h: 402, span: "col-span-2" },
+  { src: framePhoto, alt: "Back to school celebration", w: 715, h: 950, span: "row-span-2" },
+  { src: meetingPhoto, alt: "Teacher meeting with a parent", w: 715, h: 950, span: "row-span-2" },
+  { src: prayerPhoto, alt: "Morning prayer in the classroom", w: 715, h: 536, span: "" },
+  { src: playgroundPhoto, alt: "Two smiling Ranchdale pupils on the playground", w: 720, h: 960, span: "md:col-span-2" },
 ];
 
 export function Gallery() {

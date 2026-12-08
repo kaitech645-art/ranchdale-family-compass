@@ -1,4 +1,3 @@
-import { assetUrl } from "@/lib/site-links";
 import {
   Baby,
   BookOpenText,
@@ -13,8 +12,8 @@ import {
   Utensils,
 } from "lucide-react";
 
-import prayerPhoto from "@/assets/morning-prayer-classroom.jpg.asset.json";
-import framePhoto from "@/assets/back-to-school-frame.jpg.asset.json";
+import prayerPhoto from "@/assets/morning-prayer-classroom.jpg";
+import framePhoto from "@/assets/back-to-school-frame.jpg";
 import { about, academics, compulsoryPrograms, optionalServices } from "@/lib/site-content";
 
 import { GlobeDivider, Reveal, SectionHeading } from "./primitives";
@@ -28,7 +27,7 @@ export function About() {
           <Reveal className="relative order-2 lg:order-1">
             <div className="grid grid-cols-5 gap-3">
               <img
-                src={assetUrl(framePhoto)}
+                src={framePhoto}
                 alt="Smiling Ranchdale pupil holding a Back to School photo frame"
                 width={715}
                 height={950}
@@ -37,7 +36,7 @@ export function About() {
               />
               <div className="col-span-2 flex flex-col gap-3 pt-10">
                 <img
-                  src={assetUrl(prayerPhoto)}
+                  src={prayerPhoto}
                   alt="Learners in a quiet moment of morning prayer"
                   width={715}
                   height={536}

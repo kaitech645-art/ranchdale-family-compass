@@ -1,7 +1,7 @@
-import { assetUrl, SHOP_URL } from "@/lib/site-links";
+import { SHOP_URL } from "@/lib/site-links";
 import { ArrowDown, Shirt, Sparkles } from "lucide-react";
 
-import heroPhoto from "@/assets/pupils-writing-classroom.jpg.asset.json";
+import heroPhoto from "@/assets/pupils-writing-classroom.jpg";
 import { Button } from "@/components/ui/button";
 import { levelsLine, school } from "@/lib/site-content";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -12,7 +12,7 @@ export function Hero() {
   return (
     <section id="top" className="relative isolate overflow-hidden bg-ink pt-16">
       <img
-        src={assetUrl(heroPhoto)}
+        src={heroPhoto}
         alt="Ranchdale Academy pupils in green uniforms writing in their exercise books"
         width={715}
         height={402}

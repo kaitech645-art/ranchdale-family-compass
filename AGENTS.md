@@ -14,7 +14,7 @@
 - Dashboard modules use scoped Query options and database RLS; privileged account operations verify Super Admin server-side. Why: hidden navigation is not a security boundary.
 - All editable copy, fees, dates and lists live in `src/lib/site-content.ts`; sections in `src/components/site/` read from it. Why: one place to edit content.
 - WhatsApp links are built only through `src/lib/whatsapp.ts` (covered by `src/test/whatsapp.test.ts`). Why: one source for the school number and prefilled messages.
-- Photos and logo are CDN asset pointers in `src/assets/*.asset.json`; the favicon is a real file in `public/`. Why: keep the repo light.
+- Photos and logo are real image files in `src/assets/` imported by components; the favicon is a real file in `public/`. Why: the site must also work on external hosts (Vercel) that cannot serve Lovable CDN paths.
 - Uniform inventory and shop settings are database-backed; sizes and photo paths are stored atomically with each item, with active-only public reads and role-checked staff writes. Why: shop editing must not change the static school site or expose hidden stock.
 - Bags remain browser-local; private profiles, children and orders use authenticated server functions and owner-scoped RLS, with price validation in the order RPC. Why: parents cannot expose another family's records or submit client-controlled prices.
 - Parent account and order screens are public routes with inline sign-in states; staff order management stays under the managed authenticated layout. Why: browsing remains open while every private operation independently verifies identity.
