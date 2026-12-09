@@ -19,11 +19,15 @@ export default defineConfig({
       port: 3000,
       allowedHosts: true,
     },
+    preview: {
+      host: "0.0.0.0",
+      port: 3000,
+      allowedHosts: true,
+    },
   },
-  ...(vercel ? { nitro: { preset: "vercel" } } : {}),
+  nitro: vercel ? { preset: "vercel" } : false,
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
     server: { entry: "server" },
     // GitHub Pages is static hosting: emit a client-only SPA shell.
     ...(githubPages ? { spa: { enabled: true } } : {}),

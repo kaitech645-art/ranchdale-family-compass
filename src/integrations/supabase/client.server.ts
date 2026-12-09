@@ -48,10 +48,10 @@ function createMockAdminQueryBuilder(singleResult = false) {
 }
 
 function createSupabaseAdminClient(): ReturnType<typeof createClient<Database>> {
-  const SUPABASE_URL = process.env['SUPABASE_URL'];
-  const SUPABASE_SERVICE_ROLE_KEY = process.env['SUPABASE_SERVICE_ROLE_KEY'];
+  const SUPABASE_URL = (process.env['SUPABASE_URL'] || '').trim();
+  const SUPABASE_SERVICE_ROLE_KEY = (process.env['SUPABASE_SERVICE_ROLE_KEY'] || '').trim();
 
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !/^https?:\/\//i.test(SUPABASE_URL)) {
     console.warn('[AI Studio] Supabase admin env vars not configured — using offline mock client');
     return {
       from: () => createMockAdminQueryBuilder(false),
@@ -64,16 +64,29 @@ function createSupabaseAdminClient(): ReturnType<typeof createClient<Database>> 
     } as unknown as ReturnType<typeof createClient<Database>>;
   }
 
-  return createClient<Database>(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
-    global: {
-      fetch: createSupabaseFetch(SUPABASE_SERVICE_ROLE_KEY),
-    },
-    auth: {
-      storage: undefined,
-      persistSession: false,
-      autoRefreshToken: false,
-    },
-  });
+  try {
+    return createClient<Database>(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      global: {
+        fetch: createSupabaseFetch(SUPABASE_SERVICE_ROLE_KEY),
+      },
+      auth: {
+        storage: undefined,
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    });
+  } catch (error) {
+    console.warn('[AI Studio] Failed to initialize Supabase admin client — using offline mock client:', error);
+    return {
+      from: () => createMockAdminQueryBuilder(false),
+      rpc: async () => ({ data: null, error: null, count: null, status: 200, statusText: 'OK' }),
+      storage: {
+        from: () => ({
+          createSignedUrls: async () => ({ data: [], error: null }),
+        }),
+      },
+    } as unknown as ReturnType<typeof createClient<Database>>;
+  }
 }
 
 let _supabaseAdmin: ReturnType<typeof createSupabaseAdminClient> | undefined;

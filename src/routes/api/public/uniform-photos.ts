@@ -8,7 +8,7 @@ export const Route = createFileRoute('/api/public/uniform-photos')({
           const { activeUniformPhotos } = await import('@/lib/shop/photo-service.server');
           return Response.json(await activeUniformPhotos(), { headers: { 'Cache-Control': 'no-store' } });
         } catch {
-          return Response.json({ error: 'Uniform photo service unavailable' }, { status: 503 });
+          return Response.json({ photos: [] }, { headers: { 'Cache-Control': 'no-store' } });
         }
       },
     },
