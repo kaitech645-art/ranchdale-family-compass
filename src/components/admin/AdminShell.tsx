@@ -23,7 +23,6 @@ import { canView, canManageShop, canReadOrders, primaryRole, ROLE_LABELS, type M
 import { useAdminTheme } from '@/hooks/use-admin-theme';
 import { signOutOfflineDemo, supabase } from '@/integrations/supabase/client';
 import emblem from '@/assets/ranchdale-emblem.png';
-import { toast } from 'sonner';
 
 const nav = [
   { to: '/dashboard', label: 'Overview & Students', key: 'overview', icon: LayoutDashboard },
@@ -55,10 +54,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
     await queryClient.cancelQueries();
     queryClient.clear();
     signOutOfflineDemo();
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      toast.error(error.message);
-      return;
+    try {
+      await supabase.auth.signOut({ scope: 'local' });
+    } catch {
+      // ignore remote/invalid-key sign-out errors
     }
     await navigate({ to: '/staff/login', replace: true });
   }

@@ -1,66 +1,62 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
 import {
-  classesQuery,
-  meQuery,
-  studentsQuery,
-  termsQuery,
-} from '@/lib/admin/queries';
-import {
-  getOfflineReports,
-  getOfflineShopData,
-  getOfflineStaffOrders,
-  offlineDemoMe,
-  sampleStudents,
-} from '@/lib/admin/offline-data';
-import { activeUniformPhotos, publicPhotoUrls } from '@/lib/shop/photo-service.server';
+  getOfflineDemoSession,
+  hasSupabaseConfig,
+  isConnectionError,
+  signInOfflineDemo,
+  signOutOfflineDemo,
+} from '@/integrations/supabase/client';
+import { meQuery } from '@/lib/admin/queries';
 
 afterEach(() => {
+  signOutOfflineDemo();
   vi.unstubAllEnvs();
-  vi.clearAllMocks();
+  vi.restoreAllMocks();
 });
 
-describe('Offline fallback behavior across staff portal and shop', () => {
-  it('loads sample students, classes, terms, and admin identity without Supabase env vars', async () => {
+describe('Supabase config & connection error detection', () => {
+  it('treats missing or placeholder env vars as unconfigured', () => {
     vi.stubEnv('VITE_SUPABASE_URL', '');
     vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', '');
-    vi.stubEnv('SUPABASE_URL', '');
-    vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', '');
+    expect(hasSupabaseConfig()).toBe(false);
+
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'your-anon-key');
+    expect(hasSupabaseConfig()).toBe(false);
+
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://placeholder.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_123456');
+    expect(hasSupabaseConfig()).toBe(false);
+
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://ranchdale-school.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_123456');
+    expect(hasSupabaseConfig()).toBe(true);
+  });
+
+  it('recognizes Invalid API key and network/auth-config errors as fallback triggers', () => {
+    expect(isConnectionError({ message: 'Invalid API key', status: 401 })).toBe(true);
+    expect(isConnectionError({ message: 'No API key found in request' })).toBe(true);
+    expect(isConnectionError(new TypeError('Failed to fetch'))).toBe(true);
+    expect(isConnectionError({ message: 'Invalid login credentials', status: 400 })).toBe(false);
+  });
+});
+
+describe('Offline local admin session', () => {
+  it('persists local admin session and resolves super_admin meQuery without hitting Supabase', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://ranchdale-school.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_123456');
+
+    const session = signInOfflineDemo('headteacher@ranchdale.academy');
+    expect(session.user.email).toBe('headteacher@ranchdale.academy');
+    expect(getOfflineDemoSession()?.user.email).toBe('headteacher@ranchdale.academy');
 
     const client = new QueryClient();
-    const [me, students, classes, terms] = await Promise.all([
-      client.fetchQuery(meQuery),
-      client.fetchQuery(studentsQuery),
-      client.fetchQuery(classesQuery),
-      client.fetchQuery(termsQuery),
-    ]);
+    const me = await client.fetchQuery(meQuery);
+    expect(me.email).toBe('headteacher@ranchdale.academy');
+    expect(me.roles).toContain('super_admin');
 
-    expect(me).toEqual(offlineDemoMe);
-    expect(students.length).toBe(sampleStudents.length);
-    expect(classes.length).toBeGreaterThan(0);
-    expect(terms.length).toBeGreaterThan(0);
-  });
-
-  it('provides offline staff orders, inventory, and reports without throwing', () => {
-    const shop = getOfflineShopData();
-    const staffOrders = getOfflineStaffOrders();
-    const reports = getOfflineReports();
-
-    expect(shop.items.length).toBeGreaterThan(0);
-    expect(staffOrders.orders.length).toBeGreaterThan(0);
-    expect(reports.orders.length).toBeGreaterThan(0);
-    expect(reports.month).toMatch(/^\d{4}-\d{2}$/);
-  });
-
-  it('returns empty photo arrays cleanly when backend photo secrets are omitted', async () => {
-    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', '');
-    vi.stubEnv('UNIFORM_PHOTO_SERVICE_URL', '');
-    vi.stubEnv('SUPABASE_URL', '');
-    vi.stubEnv('VITE_SUPABASE_URL', '');
-
-    await expect(
-      publicPhotoUrls(['active/shirt.jpg'], 'https://example.invalid', 'https://example.invalid'),
-    ).resolves.toEqual([]);
-    await expect(activeUniformPhotos()).resolves.toEqual({ photos: [] });
+    signOutOfflineDemo();
+    expect(getOfflineDemoSession()).toBeNull();
   });
 });

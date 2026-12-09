@@ -44,8 +44,12 @@ export const meQuery = queryOptions({
   queryKey: ["me"],
   staleTime: 5 * 60_000,
   queryFn: async (): Promise<Me> => {
-    if (!hasSupabaseConfig() || getOfflineDemoSession()) {
-      return offlineDemoMe;
+    const offlineSession = getOfflineDemoSession();
+    if (!hasSupabaseConfig() || offlineSession) {
+      return {
+        ...offlineDemoMe,
+        email: offlineSession?.user.email ?? offlineDemoMe.email,
+      };
     }
 
     try {
@@ -82,7 +86,7 @@ export const termsQuery = queryOptions({
   queryKey: ["terms"],
   staleTime: 5 * 60_000,
   queryFn: async () => {
-    if (!hasSupabaseConfig()) return sampleTerms;
+    if (!hasSupabaseConfig() || getOfflineDemoSession()) return sampleTerms;
     try {
       const res = await supabase.from("terms").select("*").order("academic_year", { ascending: false }).order("term_no", { ascending: false });
       if (res.error || !res.data?.length) return sampleTerms;
@@ -97,7 +101,7 @@ export const classesQuery = queryOptions({
   queryKey: ["classes"],
   staleTime: 5 * 60_000,
   queryFn: async () => {
-    if (!hasSupabaseConfig()) return sampleClasses;
+    if (!hasSupabaseConfig() || getOfflineDemoSession()) return sampleClasses;
     try {
       const res = await supabase.from("classes").select("*").order("grade").order("stream");
       if (res.error || !res.data?.length) return sampleClasses;
@@ -111,7 +115,7 @@ export const classesQuery = queryOptions({
 export const studentsQuery = queryOptions({
   queryKey: ["students"],
   queryFn: async () => {
-    if (!hasSupabaseConfig()) return sampleStudents;
+    if (!hasSupabaseConfig() || getOfflineDemoSession()) return sampleStudents;
     try {
       const res = await supabase.from("students").select("*, classes(name, grade)").order("last_name").order("first_name");
       if (res.error || !res.data?.length) return sampleStudents;
@@ -125,7 +129,7 @@ export const studentsQuery = queryOptions({
 export const staffQuery = queryOptions({
   queryKey: ["staff"],
   queryFn: async () => {
-    if (!hasSupabaseConfig()) return sampleStaff;
+    if (!hasSupabaseConfig() || getOfflineDemoSession()) return sampleStaff;
     try {
       const res = await supabase.from("staff").select("*").order("staff_no");
       if (res.error || !res.data?.length) return sampleStaff;
@@ -140,7 +144,7 @@ export const balancesQuery = (termId: string) =>
   queryOptions({
     queryKey: ["balances", termId],
     queryFn: async () => {
-      if (!hasSupabaseConfig()) return sampleBalances;
+      if (!hasSupabaseConfig() || getOfflineDemoSession()) return sampleBalances;
       try {
         const res = await supabase.from("student_term_balances").select("*").eq("term_id", termId).order("last_name");
         if (res.error || !res.data?.length) return sampleBalances;
@@ -155,7 +159,7 @@ export const paymentsQuery = (termId: string) =>
   queryOptions({
     queryKey: ["payments", termId],
     queryFn: async () => {
-      if (!hasSupabaseConfig()) return samplePayments;
+      if (!hasSupabaseConfig() || getOfflineDemoSession()) return samplePayments;
       try {
         const res = await supabase
           .from("payments")
@@ -175,7 +179,7 @@ export const feeStructureQuery = (termId: string) =>
   queryOptions({
     queryKey: ["fee-structure", termId],
     queryFn: async () => {
-      if (!hasSupabaseConfig()) return sampleFeeStructures;
+      if (!hasSupabaseConfig() || getOfflineDemoSession()) return sampleFeeStructures;
       try {
         const res = await supabase.from("fee_structures").select("*").eq("term_id", termId).order("grade").order("item");
         if (res.error || !res.data?.length) return sampleFeeStructures;
@@ -189,7 +193,7 @@ export const feeStructureQuery = (termId: string) =>
 export const paymentsMonthlyQuery = queryOptions({
   queryKey: ["payments-monthly"],
   queryFn: async () => {
-    if (!hasSupabaseConfig()) return samplePaymentsMonthly;
+    if (!hasSupabaseConfig() || getOfflineDemoSession()) return samplePaymentsMonthly;
     try {
       const res = await supabase.from("payments_monthly").select("*").order("month");
       if (res.error || !res.data?.length) return samplePaymentsMonthly;
@@ -204,7 +208,7 @@ export const attendanceDailyQuery = (from: string) =>
   queryOptions({
     queryKey: ["attendance-daily", from],
     queryFn: async () => {
-      if (!hasSupabaseConfig()) return sampleAttendanceDaily;
+      if (!hasSupabaseConfig() || getOfflineDemoSession()) return sampleAttendanceDaily;
       try {
         const res = await supabase.from("attendance_daily").select("*").gte("date", from).order("date");
         if (res.error || !res.data?.length) return sampleAttendanceDaily;
@@ -219,7 +223,7 @@ export const absenceReportQuery = (from: string, to: string) =>
   queryOptions({
     queryKey: ["absence-report", from, to],
     queryFn: async () => {
-      if (!hasSupabaseConfig()) return sampleAbsenceReport;
+      if (!hasSupabaseConfig() || getOfflineDemoSession()) return sampleAbsenceReport;
       try {
         const res = await supabase.rpc("absence_report", { _from: from, _to: to });
         if (res.error || !res.data) return sampleAbsenceReport;
@@ -244,7 +248,7 @@ export const studentRegisterQuery = (classId: string, date: string) =>
           gender,
           photo_path,
         }));
-      if (!hasSupabaseConfig()) {
+      if (!hasSupabaseConfig() || getOfflineDemoSession()) {
         return { students: fallbackStudents, marks: [] };
       }
       try {
@@ -271,7 +275,7 @@ export const staffRegisterQuery = (date: string) =>
   queryOptions({
     queryKey: ["staff-register", date],
     queryFn: async () => {
-      if (!hasSupabaseConfig()) return [];
+      if (!hasSupabaseConfig() || getOfflineDemoSession()) return [];
       try {
         const res = await supabase.from("staff_attendance").select("staff_id, status, note").eq("date", date);
         if (res.error || !res.data) return [];
@@ -289,7 +293,7 @@ export const photoUrlsQuery = (paths: string[]) =>
     staleTime: 50 * 60_000,
     enabled: paths.length > 0,
     queryFn: async () => {
-      if (!hasSupabaseConfig()) return {};
+      if (!hasSupabaseConfig() || getOfflineDemoSession()) return {};
       try {
         const { data, error } = await supabase.storage.from("student-photos").createSignedUrls(paths, 3600);
         if (error) return {};

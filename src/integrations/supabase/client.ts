@@ -22,9 +22,29 @@ function readSupabaseEnv() {
   return { url, key };
 }
 
+function isPlaceholderValue(value: string): boolean {
+  const v = value.toLowerCase();
+  return (
+    v.includes('your-') ||
+    v.includes('your_') ||
+    v.includes('placeholder') ||
+    v.includes('changeme') ||
+    v.includes('replace-me') ||
+    v.includes('example.supabase.co') ||
+    v === 'anon-key' ||
+    v === 'public-anon-key'
+  );
+}
+
 export function hasSupabaseConfig(): boolean {
   const { url, key } = readSupabaseEnv();
-  return Boolean(url && key && /^https?:\/\//i.test(url));
+  return Boolean(
+    url &&
+      key &&
+      /^https?:\/\//i.test(url) &&
+      !isPlaceholderValue(url) &&
+      !isPlaceholderValue(key),
+  );
 }
 
 export function isConnectionError(error: unknown): boolean {
@@ -36,15 +56,45 @@ export function isConnectionError(error: unknown): boolean {
         ? String((error as { message: unknown }).message)
         : String(error)
   ).toLowerCase();
-  return (
+  const status =
+    typeof error === 'object' && error !== null && 'status' in error
+      ? Number((error as { status: unknown }).status)
+      : NaN;
+  const name =
+    error instanceof Error
+      ? error.name.toLowerCase()
+      : typeof error === 'object' && error !== null && 'name' in error
+        ? String((error as { name: unknown }).name).toLowerCase()
+        : '';
+
+  if (
+    name.includes('retryable') ||
+    msg.includes('invalid api key') ||
+    msg.includes('invalid_api_key') ||
+    msg.includes('no api key') ||
+    msg.includes('api key') ||
+    msg.includes('apikey') ||
+    msg.includes('invalid jwt') ||
     msg.includes('fetch') ||
     msg.includes('network') ||
     msg.includes('econnrefused') ||
     msg.includes('enotfound') ||
     msg.includes('timeout') ||
     msg.includes('failed to connect') ||
-    msg.includes('not configured')
-  );
+    msg.includes('not configured') ||
+    msg.includes('project not found') ||
+    msg.includes('tenant not found') ||
+    msg.includes('service unavailable') ||
+    msg.includes('bad gateway')
+  ) {
+    return true;
+  }
+
+  if (Number.isFinite(status) && (status === 0 || status === 401 || status === 403 || status === 404 || status >= 500)) {
+    return true;
+  }
+
+  return false;
 }
 
 function buildOfflineSession(email: string): Session {

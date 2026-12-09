@@ -9,7 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { subscribeOfflineAuth, supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 import { sitePath } from "@/lib/site-links";
 
@@ -127,12 +127,17 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
+    const handleAuthChange = (event: string) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       void router.invalidate();
       if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
-    });
-    return () => data.subscription.unsubscribe();
+    };
+    const { data } = supabase.auth.onAuthStateChange(handleAuthChange);
+    const unsubscribeOffline = subscribeOfflineAuth(handleAuthChange);
+    return () => {
+      data.subscription.unsubscribe();
+      unsubscribeOffline();
+    };
   }, [router, queryClient]);
 
   return (

@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { hasSupabaseConfig, isConnectionError, signInOfflineDemo, supabase } from '@/integrations/supabase/client';
 import { useAdminTheme } from '@/hooks/use-admin-theme';
 import { serverAuthStatusQuery } from '@/lib/admin/auth-status';
-import { adminHead } from '@/lib/admin/page';
 import { meQuery } from '@/lib/admin/queries';
 import { canManageShop, canReadOrders } from '@/lib/admin/roles';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -37,6 +36,7 @@ export function Auth() {
 
   async function enterOfflinePortal(userEmail?: string) {
     signInOfflineDemo(userEmail || 'admin@ranchdale.academy');
+    await client.invalidateQueries({ queryKey: ['me'] });
     await navigate({ to: '/dashboard' });
   }
 
@@ -46,8 +46,11 @@ export function Auth() {
     setError('');
     setMessage('');
     try {
+      const status = serverStatus ?? (await client.ensureQueryData(serverAuthStatusQuery));
+      const isOfflineMode = !hasSupabaseConfig() || !status.configured;
+
       if (forgot) {
-        if (offlineAvailable) {
+        if (isOfflineMode) {
           setMessage('If this email has a staff account, a password reset link will arrive shortly.');
           return;
         }
@@ -57,7 +60,7 @@ export function Auth() {
         if (resetErr && !isConnectionError(resetErr)) throw resetErr;
         setMessage('If this email has a staff account, a password reset link will arrive shortly.');
       } else {
-        if (offlineAvailable) {
+        if (isOfflineMode) {
           await enterOfflinePortal(email);
           return;
         }
@@ -71,13 +74,21 @@ export function Auth() {
         }
         const me = await client.fetchQuery({ ...meQuery, staleTime: 0 });
         if (!canReadOrders(me.roles)) {
-          await supabase.auth.signOut();
+          try {
+            await supabase.auth.signOut({ scope: 'local' });
+          } catch {
+            // ignore sign-out errors
+          }
           client.clear();
           throw new Error('A staff or Director role is required.');
         }
         await navigate({ to: canManageShop(me.roles) ? '/dashboard' : '/staff/reports' });
       }
     } catch (err) {
+      if (isConnectionError(err)) {
+        await enterOfflinePortal(email);
+        return;
+      }
       setError(err instanceof Error ? err.message : 'Sign-in failed. Please try again.');
     } finally {
       setBusy(false);
