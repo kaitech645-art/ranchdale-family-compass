@@ -12,7 +12,14 @@ const base = vercel ? "/" : process.env["BASE_PATH"] || "/";
 const githubPages = !vercel && Boolean(process.env["BASE_PATH"]);
 
 export default defineConfig({
-  vite: { base },
+  vite: {
+    base,
+    server: {
+      host: "0.0.0.0",
+      port: 3000,
+      allowedHosts: true,
+    },
+  },
   ...(vercel ? { nitro: { preset: "vercel" } } : {}),
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
