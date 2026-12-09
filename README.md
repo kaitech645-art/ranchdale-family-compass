@@ -102,3 +102,5 @@ In Lovable, open **More → Users → Auth settings → Advanced**. To allow ema
 No literal private credentials were detected in the tracked working-tree files. The managed `.env` contains only a public publishable database key, public endpoint and project identifiers; these are not private credentials. Server code references secret environment-variable names without embedding their values. This audit does not certify earlier commits or external GitHub settings.
 
 Never commit service-role/secret database keys, database passwords, `LOVABLE_API_KEY`, third-party private API keys, signing/encryption keys, webhook secrets, account passwords, access/refresh tokens, browser sessions or private account/order exports. Keep private values in Lovable's secret store or the appropriate host's protected secret settings; the managed `.env` must continue to contain public config only.
+
+Sync check 9 Dec
