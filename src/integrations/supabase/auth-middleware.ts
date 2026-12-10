@@ -36,10 +36,12 @@ function createSupabaseFetch(supabaseKey: string): typeof fetch {
   };
 }
 
-function offlineContext(): SupabaseAuthContext {
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function offlineContext(userId = OFFLINE_DEMO_USER_ID): SupabaseAuthContext {
   return {
     supabase: createMockSupabaseClient(),
-    userId: OFFLINE_DEMO_USER_ID,
+    userId: UUID_RE.test(userId) ? userId : OFFLINE_DEMO_USER_ID,
     claims: null,
     isOffline: true,
   };
@@ -50,8 +52,22 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
     const SUPABASE_URL = (process.env['SUPABASE_URL'] || '').trim();
     const SUPABASE_PUBLISHABLE_KEY = (process.env['SUPABASE_PUBLISHABLE_KEY'] || '').trim();
 
+    const offlineTokenHeader = (() => {
+      try {
+        const request = getRequest();
+        const authHeader = request?.headers?.get('authorization') ?? '';
+        const tok = authHeader.startsWith('Bearer ') ? authHeader.slice('Bearer '.length).trim() : '';
+        if (tok.startsWith('offline-demo-token:')) {
+          return tok.slice('offline-demo-token:'.length).trim();
+        }
+        return undefined;
+      } catch {
+        return undefined;
+      }
+    })();
+
     if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || !/^https?:\/\//i.test(SUPABASE_URL)) {
-      return next({ context: offlineContext() });
+      return next({ context: offlineContext(offlineTokenHeader) });
     }
 
     try {
@@ -62,8 +78,8 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
       }
 
       const token = authHeader.slice('Bearer '.length).trim();
-      if (!token || token === 'offline-demo-token' || token.split('.').length !== 3) {
-        return next({ context: offlineContext() });
+      if (!token || token === 'offline-demo-token' || token.startsWith('offline-demo-token:') || token.split('.').length !== 3) {
+        return next({ context: offlineContext(offlineTokenHeader) });
       }
 
       const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {

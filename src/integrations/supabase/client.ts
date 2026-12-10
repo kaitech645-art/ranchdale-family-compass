@@ -2,9 +2,13 @@
 import { createClient, type AuthChangeEvent, type Session, type User } from '@supabase/supabase-js';
 import type { Database } from './types';
 import { brokeredPreviewStorage } from './previewAuthStorage';
+import {
+  authenticateOfflineParent,
+  offlineUserIdFor,
+  registerOfflineParent,
+} from '@/lib/shop/offline-parent-store';
 
 const OFFLINE_AUTH_STORAGE_KEY = 'ranchdale-offline-auth';
-const OFFLINE_DEMO_USER_ID = '00000000-0000-4000-8000-000000000001';
 const offlineListeners = new Set<(event: AuthChangeEvent, session: Session | null) => void>();
 
 function readSupabaseEnv() {
@@ -97,15 +101,37 @@ export function isConnectionError(error: unknown): boolean {
   return false;
 }
 
-function buildOfflineSession(email: string): Session {
+export type OfflineSignInInput =
+  | string
+  | {
+      email: string;
+      userId?: string | undefined;
+      fullName?: string | undefined;
+    };
+
+function normalizeOfflineInput(input: OfflineSignInInput) {
+  if (typeof input === 'string') {
+    const email = input.trim() || 'demo@ranchdale.academy';
+    return { email, userId: offlineUserIdFor(email), fullName: '' };
+  }
+  const email = input.email.trim() || 'demo@ranchdale.academy';
+  return {
+    email,
+    userId: input.userId || offlineUserIdFor(email),
+    fullName: (input.fullName ?? '').trim(),
+  };
+}
+
+function buildOfflineSession(input: OfflineSignInInput): Session {
   const now = Math.floor(Date.now() / 1000);
+  const { email, userId, fullName } = normalizeOfflineInput(input);
   const user: User = {
-    id: OFFLINE_DEMO_USER_ID,
+    id: userId,
     aud: 'authenticated',
     role: 'authenticated',
-    email: email.trim() || 'demo@ranchdale.academy',
+    email,
     app_metadata: { provider: 'offline', providers: ['offline'] },
-    user_metadata: { full_name: 'Ranchdale User' },
+    user_metadata: { full_name: fullName || 'Ranchdale User' },
     created_at: new Date().toISOString(),
   };
   return {
@@ -157,8 +183,8 @@ export function getOfflineDemoSession(): Session | null {
   return readOfflineSession();
 }
 
-export function signInOfflineDemo(email = 'demo@ranchdale.academy'): Session {
-  const session = buildOfflineSession(email);
+export function signInOfflineDemo(input: OfflineSignInInput = 'demo@ranchdale.academy'): Session {
+  const session = buildOfflineSession(input);
   writeOfflineSession(session);
   notifyOfflineListeners('SIGNED_IN', session);
   return session;
@@ -263,12 +289,38 @@ export function createMockSupabaseClient(): ReturnType<typeof createClient<Datab
           },
         };
       },
-      signInWithPassword: async ({ email }: { email: string; password?: string }) => {
-        const session = signInOfflineDemo(email);
+      signInWithPassword: async ({ email, password }: { email: string; password?: string }) => {
+        const account = authenticateOfflineParent({
+          identifier: email,
+          ...(password !== undefined ? { password } : {}),
+        });
+        const session = signInOfflineDemo({
+          email: account.email || email,
+          userId: account.userId,
+          fullName: account.fullName,
+        });
         return { data: { user: session.user, session }, error: null };
       },
-      signUp: async ({ email }: { email: string; password?: string }) => {
-        const session = signInOfflineDemo(email);
+      signUp: async ({
+        email,
+        password,
+        options,
+      }: {
+        email: string;
+        password?: string;
+        options?: { data?: { full_name?: string; whatsapp?: string } };
+      }) => {
+        const account = registerOfflineParent({
+          email,
+          password: password ?? '',
+          ...(options?.data?.full_name !== undefined ? { fullName: options.data.full_name } : {}),
+          ...(options?.data?.whatsapp !== undefined ? { whatsapp: options.data.whatsapp } : {}),
+        });
+        const session = signInOfflineDemo({
+          email: account.email,
+          userId: account.userId,
+          fullName: account.fullName,
+        });
         return { data: { user: session.user, session }, error: null };
       },
       signOut: async () => {

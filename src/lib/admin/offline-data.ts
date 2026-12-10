@@ -375,37 +375,9 @@ export const sampleAbsenceReport: Database['public']['Functions']['absence_repor
 let offlineShopItems: Item[] = structuredClone(sampleShopItems);
 let offlineShopSettings: ShopSettings = structuredClone(fallbackShopSettings);
 
-const offlineParentProfiles = new Map<string, Tables<'parent_profiles'>>([
-  [
-    OFFLINE_DEMO_USER_ID,
-    {
-      user_id: OFFLINE_DEMO_USER_ID,
-      full_name: 'Mary Banda',
-      whatsapp: '+260977123456',
-      created_at: NOW_ISO,
-      updated_at: NOW_ISO,
-    },
-  ],
-]);
+const offlineParentProfiles = new Map<string, Tables<'parent_profiles'>>();
 
-let offlineParentChildren: Tables<'parent_children'>[] = [
-  {
-    id: '00000000-0000-4000-8000-000000000701',
-    parent_id: OFFLINE_DEMO_USER_ID,
-    name: 'Mwila Banda',
-    level: 'Lower Primary / Grade 2',
-    gender: 'Boy',
-    created_at: NOW_ISO,
-  },
-  {
-    id: '00000000-0000-4000-8000-000000000702',
-    parent_id: OFFLINE_DEMO_USER_ID,
-    name: 'Luyando Banda',
-    level: 'Pre-Grade / Reception',
-    gender: 'Girl',
-    created_at: NOW_ISO,
-  },
-];
+let offlineParentChildren: Tables<'parent_children'>[] = [];
 
 function recentIsoDaysAgo(daysAgo: number): string {
   const date = new Date();
@@ -413,11 +385,14 @@ function recentIsoDaysAgo(daysAgo: number): string {
   return date.toISOString();
 }
 
+const SAMPLE_ORDER_PARENT_1 = '00000000-0000-4000-8000-000000000901';
+const SAMPLE_ORDER_PARENT_2 = '00000000-0000-4000-8000-000000000902';
+
 let offlineOrders: Tables<'uniform_orders'>[] = [
   {
     id: '00000000-0000-4000-8000-000000000801',
     order_number: 'RA-1001',
-    parent_id: OFFLINE_DEMO_USER_ID,
+    parent_id: SAMPLE_ORDER_PARENT_1,
     parent_name: 'Mary Banda',
     parent_whatsapp: '+260977123456',
     child_id: '00000000-0000-4000-8000-000000000701',
@@ -448,7 +423,7 @@ let offlineOrders: Tables<'uniform_orders'>[] = [
   {
     id: '00000000-0000-4000-8000-000000000802',
     order_number: 'RA-1002',
-    parent_id: OFFLINE_DEMO_USER_ID,
+    parent_id: SAMPLE_ORDER_PARENT_1,
     parent_name: 'Mary Banda',
     parent_whatsapp: '+260977123456',
     child_id: '00000000-0000-4000-8000-000000000702',
@@ -479,7 +454,7 @@ let offlineOrders: Tables<'uniform_orders'>[] = [
   {
     id: '00000000-0000-4000-8000-000000000803',
     order_number: 'RA-1003',
-    parent_id: '00000000-0000-4000-8000-000000000002',
+    parent_id: SAMPLE_ORDER_PARENT_2,
     parent_name: 'Joseph Phiri',
     parent_whatsapp: '+260966891234',
     child_id: null,
@@ -549,13 +524,8 @@ export function saveOfflineShopSettings(settings: ShopSettings): boolean {
 }
 
 export function getOfflineParentAccount(userId: string) {
-  const profile =
-    offlineParentProfiles.get(userId) ??
-    offlineParentProfiles.get(OFFLINE_DEMO_USER_ID) ??
-    null;
-  const children = offlineParentChildren.filter(
-    (c) => c.parent_id === userId || c.parent_id === OFFLINE_DEMO_USER_ID,
-  );
+  const profile = offlineParentProfiles.get(userId) ?? null;
+  const children = offlineParentChildren.filter((c) => c.parent_id === userId);
   return { profile: structuredClone(profile), children: structuredClone(children) };
 }
 
@@ -607,9 +577,7 @@ export function deleteOfflineChild(id: string) {
 }
 
 export function getOfflineParentOrders(userId: string): Tables<'uniform_orders'>[] {
-  return structuredClone(
-    offlineOrders.filter((o) => o.parent_id === userId || o.parent_id === OFFLINE_DEMO_USER_ID),
-  );
+  return structuredClone(offlineOrders.filter((o) => o.parent_id === userId));
 }
 
 export function placeOfflineOrder(
@@ -642,7 +610,7 @@ export function placeOfflineOrder(
     order_number: orderNumber,
     parent_id: userId,
     parent_name: account.profile?.full_name ?? 'Parent',
-    parent_whatsapp: account.profile?.whatsapp ?? '+260972235211',
+    parent_whatsapp: account.profile?.whatsapp ?? '',
     child_id: child?.id ?? null,
     child_name: child?.name ?? 'Student',
     child_level: child?.level ?? 'Primary',

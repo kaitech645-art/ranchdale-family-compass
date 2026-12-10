@@ -8,7 +8,7 @@ export const attachSupabaseAuth = createMiddleware({ type: 'function' }).client(
       const offline = getOfflineDemoSession();
       if (offline) {
         return next({
-          headers: { Authorization: `Bearer ${offline.access_token}` },
+          headers: { Authorization: `Bearer offline-demo-token:${offline.user.id}` },
         });
       }
       const { data } = await supabase.auth.getSession();
