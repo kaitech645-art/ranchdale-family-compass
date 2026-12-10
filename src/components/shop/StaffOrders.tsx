@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { Download, Printer, Save } from 'lucide-react';
@@ -7,15 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { PageHeading, Select, Field } from '@/components/admin/shared';
-import {
-  getOfflineDemoSession,
-  hasSupabaseConfig,
-  isConnectionError,
-} from '@/integrations/supabase/client';
-import {
-  subscribeStoredParents,
-  updateStoredStaffOrder,
-} from '@/lib/shop/offline-parent-store';
 import { staffOrdersQuery } from '@/lib/shop/order-queries';
 import { updateStaffOrder } from '@/lib/shop/orders.functions';
 import { orderStatuses, price, parseOrderItems, type OrderStatus } from '@/lib/shop/model';
@@ -30,16 +21,9 @@ export function StaffOrders() {
   const { data: me } = useSuspenseQuery(meQuery);
   const editable = canManageShop(me.roles);
   const { data } = useSuspenseQuery(staffOrdersQuery);
-  const client = useQueryClient();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [selected, setSelected] = useState('');
-
-  useEffect(() => {
-    return subscribeStoredParents(() => {
-      void client.invalidateQueries({ queryKey: ['staff-uniform-orders'] });
-    });
-  }, [client]);
 
   const items = data.orders.filter(
     (o) =>
@@ -117,7 +101,11 @@ export function StaffOrders() {
             </Button>
           ))}
         </div>
-        {!items.length && <p className="py-12 text-center text-muted-foreground">No orders found.</p>}
+        {!items.length && (
+          <p className="py-12 text-center text-muted-foreground">
+            {data.orders.length === 0 ? 'No orders yet' : 'No orders match your search.'}
+          </p>
+        )}
       </div>
       {order && (
         <StaffOrderDetail
@@ -147,7 +135,6 @@ function StaffOrderDetail({
   const [busy, setBusy] = useState(false);
   const update = useServerFn(updateStaffOrder);
   const client = useQueryClient();
-  const isOffline = () => !hasSupabaseConfig() || Boolean(getOfflineDemoSession());
 
   return (
     <section className="mt-10 border-t pt-8 print:mt-0 print:border-0">
@@ -193,20 +180,7 @@ function StaffOrderDetail({
             e.preventDefault();
             setBusy(true);
             try {
-              if (isOffline()) {
-                updateStoredStaffOrder(order.id, status, text);
-              } else {
-                try {
-                  await update({ data: { id: order.id, status, notes: text } });
-                  updateStoredStaffOrder(order.id, status, text);
-                } catch (err) {
-                  if (isConnectionError(err)) {
-                    updateStoredStaffOrder(order.id, status, text);
-                  } else {
-                    throw err;
-                  }
-                }
-              }
+              await update({ data: { id: order.id, status, notes: text } });
               await client.invalidateQueries({ queryKey: ['staff-uniform-orders'] });
               await client.invalidateQueries({ queryKey: ['parent-orders'] });
               await client.invalidateQueries({ queryKey: ['staff-reports'] });

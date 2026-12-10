@@ -1,6 +1,12 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { enquiryLines, enquiryMessage, defaultSettings, type Item } from '@/lib/shop/model';
-import { fallbackShopData } from '@/lib/shop/sample-shop';
+import {
+  enquiryLines,
+  enquiryMessage,
+  defaultSettings,
+  orderWhatsappMessage,
+  canParentCancel,
+  type Item,
+} from '@/lib/shop/model';
 import { loadShopData } from '@/lib/shop/shop.functions';
 import { shopWhatsappLink } from '@/lib/whatsapp';
 
@@ -16,6 +22,7 @@ vi.mock('@supabase/supabase-js', () => ({
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
   vi.clearAllMocks();
 });
 
@@ -45,17 +52,20 @@ describe('Uniform enquiries', () => {
     expect(message).toContain('2x Boys Shirt (size 10) K120 each — K240');
     expect(message).toContain('Total K240');
   });
+
   it('excludes out-of-stock sizes from ordering', () => {
     const lines = enquiryLines([{ id: item.id, size: '12', quantity: 1 }], [item]);
     expect(lines[0]?.available).toBe(false);
     expect(enquiryMessage(lines)).not.toContain('Boys Shirt');
   });
+
   it('excludes hidden uniforms from ordering', () => {
     expect(
       enquiryLines([{ id: item.id, size: '10', quantity: 1 }], [{ ...item, active: false }])[0]
         ?.available,
     ).toBe(false);
   });
+
   it('uses the school WhatsApp number by default', () => {
     expect(shopWhatsappLink(defaultSettings.whatsapp_number, 'Order')).toBe(
       'https://wa.me/260972235211?text=Order',
@@ -63,24 +73,24 @@ describe('Uniform enquiries', () => {
   });
 });
 
-import { orderWhatsappMessage, canParentCancel } from '@/lib/shop/model';
-
 describe('Uniform orders', () => {
   const order = {
     order_number: 'RA-0001',
-    parent_name: 'Mary Banda',
-    child_name: 'John',
+    parent_name: 'Test Parent',
+    child_name: 'Child One',
     total: 240,
     items: [{ id: 'x', name: 'Boys Shirt', size: '10', quantity: 2, price: 120 }],
   };
+
   it('pre-fills the order number, parent name and total on WhatsApp', () => {
     for (const kind of ['order', 'proof'] as const) {
       const m = orderWhatsappMessage(order, kind);
       expect(m).toContain('RA-0001');
-      expect(m).toContain('Parent: Mary Banda');
+      expect(m).toContain('Parent: Test Parent');
       expect(m).toContain('Total: K240');
     }
   });
+
   it('lets parents cancel only while awaiting payment', () => {
     expect(canParentCancel('Awaiting payment')).toBe(true);
     expect(canParentCancel('Payment received')).toBe(false);
@@ -88,18 +98,23 @@ describe('Uniform orders', () => {
   });
 });
 
-describe('Uniform shop fallback loading', () => {
-  it('falls back to sample collection when Supabase env vars are missing', async () => {
+describe('Uniform shop loading without sample fallbacks', () => {
+  it('logs an error and throws when Supabase env vars are missing', async () => {
     vi.stubEnv('SUPABASE_URL', '');
     vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', '');
-    const data = await loadShopData();
-    expect(data.items.length).toBe(fallbackShopData.items.length);
-    expect(data.items[0]?.name).toBe('School Uniform Shirt');
+    vi.stubEnv('VITE_SUPABASE_URL', '');
+    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', '');
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    await expect(loadShopData()).rejects.toThrow('Unable to load the uniform shop right now.');
+    expect(errSpy).toHaveBeenCalledWith('[Uniform Shop] Missing or invalid Supabase configuration.');
   });
 
-  it('falls back to sample collection when Supabase returns an error', async () => {
-    vi.stubEnv('SUPABASE_URL', 'https://example.supabase.co');
-    vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', 'anon-key');
+  it('logs an error and throws when Supabase returns an error', async () => {
+    vi.stubEnv('SUPABASE_URL', 'https://shop-test.supabase.co');
+    vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test');
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
     supabaseMocks.from.mockImplementation((table: string) => {
       if (table === 'uniforms') {
         return {
@@ -118,13 +133,18 @@ describe('Uniform shop fallback loading', () => {
         }),
       };
     });
-    const data = await loadShopData();
-    expect(data.items).toEqual(fallbackShopData.items);
+
+    await expect(loadShopData()).rejects.toThrow('Unable to load the uniform shop right now.');
+    expect(errSpy).toHaveBeenCalledWith(
+      '[Uniform Shop] Failed to fetch uniforms:',
+      'relation does not exist',
+    );
   });
 
-  it('falls back to sample collection when Supabase returns 0 products', async () => {
-    vi.stubEnv('SUPABASE_URL', 'https://example.supabase.co');
-    vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', 'anon-key');
+  it('returns an empty item list when Supabase returns 0 active products', async () => {
+    vi.stubEnv('SUPABASE_URL', 'https://shop-test.supabase.co');
+    vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test');
+
     supabaseMocks.from.mockImplementation((table: string) => {
       if (table === 'uniforms') {
         return {
@@ -143,18 +163,24 @@ describe('Uniform shop fallback loading', () => {
         }),
       };
     });
+
     const data = await loadShopData();
-    expect(data.items).toEqual(fallbackShopData.items);
+    expect(data.items).toEqual([]);
   });
 
-  it('falls back to sample collection when Supabase request throws', async () => {
-    vi.stubEnv('SUPABASE_URL', 'https://example.supabase.co');
-    vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', 'anon-key');
+  it('logs an error and throws when Supabase request throws', async () => {
+    vi.stubEnv('SUPABASE_URL', 'https://shop-test.supabase.co');
+    vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test');
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
     supabaseMocks.from.mockImplementation(() => {
       throw new Error('Network error');
     });
-    const data = await loadShopData();
-    expect(data.items).toEqual(fallbackShopData.items);
+
+    await expect(loadShopData()).rejects.toThrow('Unable to load the uniform shop right now.');
+    expect(errSpy).toHaveBeenCalledWith(
+      '[Uniform Shop] Unexpected error loading uniforms:',
+      'Network error',
+    );
   });
 });
-

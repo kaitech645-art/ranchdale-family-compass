@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageHeading, Field } from '@/components/admin/shared';
 import { adminHead } from '@/lib/admin/page';
-import { getOfflineDemoSession, hasSupabaseConfig, isConnectionError, supabase } from '@/integrations/supabase/client';
+import { hasSupabaseConfig, supabase } from '@/integrations/supabase/client';
 
 export const Route = createFileRoute('/_authenticated/staff_/password')({
   head: () => adminHead('Change password'),
@@ -33,18 +33,14 @@ function ChangePassword() {
     }
     setBusy(true);
     try {
-      if (!hasSupabaseConfig() || getOfflineDemoSession()) {
-        setCurrent('');
-        setNext('');
-        setConfirm('');
-        toast.success('Password changed');
-        return;
+      if (!hasSupabaseConfig()) {
+        throw new Error('Authentication is not configured.');
       }
       const { error: updateErr } = await supabase.auth.updateUser({
         password: next,
         current_password: current,
       } as Parameters<typeof supabase.auth.updateUser>[0]);
-      if (updateErr && !isConnectionError(updateErr)) throw updateErr;
+      if (updateErr) throw updateErr;
       setCurrent('');
       setNext('');
       setConfirm('');

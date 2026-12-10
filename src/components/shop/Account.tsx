@@ -1,33 +1,17 @@
-import { authReturnUrl } from '@/lib/site-links';
 import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
-import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { LogOut, Plus, Pencil, Trash2, Save, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
-import {
-  getOfflineDemoSession,
-  hasSupabaseConfig,
-  isConnectionError,
-  signInOfflineDemo,
-  signOutOfflineDemo,
-  supabase,
-} from '@/integrations/supabase/client';
-import { serverAuthStatusQuery } from '@/lib/admin/auth-status';
+import { hasSupabaseConfig, supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Field, Select } from '@/components/admin/shared';
 import { parentAccountQuery } from '@/lib/shop/order-queries';
-import {
-  authenticateOfflineParent,
-  deleteStoredChild,
-  findStoredParentAccount,
-  registerOfflineParent,
-  saveStoredChild,
-  saveStoredParentProfile,
-} from '@/lib/shop/offline-parent-store';
 import { saveParentProfile, saveChild, deleteChild } from '@/lib/shop/orders.functions';
 import { childSchema, parentProfileSchema } from '@/lib/shop/model';
+import { authReturnUrl } from '@/lib/site-links';
 import { useShop, ShopSkeleton } from './shared';
 import type { z } from 'zod';
 
@@ -36,7 +20,17 @@ export function Account() {
   return !ready ? (
     <ShopSkeleton />
   ) : user ? (
-    <Profile key={user.id} userId={user.id} userEmail={user.email ?? ''} />
+    <Profile
+      key={user.id}
+      userId={user.id}
+      userEmail={user.email ?? ''}
+      initialFullName={
+        typeof user.user_metadata?.['full_name'] === 'string' ? user.user_metadata['full_name'] : ''
+      }
+      initialWhatsapp={
+        typeof user.user_metadata?.['whatsapp'] === 'string' ? user.user_metadata['whatsapp'] : ''
+      }
+    />
   ) : (
     <ParentAuth />
   );
@@ -44,7 +38,7 @@ export function Account() {
 
 function ParentAuth() {
   const client = useQueryClient();
-  const { data: serverStatus } = useQuery(serverAuthStatusQuery);
+  const saveProfile = useServerFn(saveParentProfile);
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
   const [fullName, setFullName] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
@@ -54,58 +48,29 @@ function ParentAuth() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
-  const offlineAvailable = !hasSupabaseConfig() || serverStatus?.configured === false;
-
-  async function completeOfflineSignIn(account: {
-    userId: string;
-    email: string;
-    fullName: string;
-  }) {
-    signInOfflineDemo({
-      email: account.email || email.trim(),
-      userId: account.userId,
-      fullName: account.fullName,
-    });
-    await client.invalidateQueries({ queryKey: ['parent-account', account.userId] });
-    await client.invalidateQueries({ queryKey: ['parent-orders', account.userId] });
-  }
-
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError('');
     setMessage('');
     try {
-      const status = serverStatus ?? (await client.ensureQueryData(serverAuthStatusQuery));
-      const isOfflineMode = !hasSupabaseConfig() || !status.configured;
+      if (!hasSupabaseConfig()) {
+        throw new Error('Parent accounts are temporarily unavailable. Please try again later.');
+      }
 
       if (mode === 'forgot') {
-        if (isOfflineMode) {
-          setMessage('If an account exists, a password reset link will arrive by email.');
-          return;
-        }
-        const r = await supabase.auth.resetPasswordForEmail(email, {
+        const r = await supabase.auth.resetPasswordForEmail(email.trim(), {
           redirectTo: authReturnUrl('/reset-password', window.location.origin),
         });
-        if (r.error && !isConnectionError(r.error)) throw r.error;
+        if (r.error) throw r.error;
         setMessage('If an account exists, a password reset link will arrive by email.');
       } else if (mode === 'signup') {
         const cleanProfile = parentProfileSchema.parse({
           full_name: fullName,
           whatsapp: whatsapp.replace(/\s/g, ''),
         });
-        if (isOfflineMode) {
-          const account = registerOfflineParent({
-            email,
-            password,
-            fullName: cleanProfile.full_name,
-            whatsapp: cleanProfile.whatsapp,
-          });
-          await completeOfflineSignIn(account);
-          return;
-        }
         const r = await supabase.auth.signUp({
-          email,
+          email: email.trim(),
           password,
           options: {
             emailRedirectTo: authReturnUrl('/uniforms/account', window.location.origin),
@@ -115,79 +80,27 @@ function ParentAuth() {
             },
           },
         });
-        if (r.error) {
-          if (isConnectionError(r.error)) {
-            const account = registerOfflineParent({
-              email,
-              password,
-              fullName: cleanProfile.full_name,
-              whatsapp: cleanProfile.whatsapp,
-            });
-            await completeOfflineSignIn(account);
-            return;
-          }
-          throw r.error;
-        }
-        if (r.data.user) {
-          saveStoredParentProfile(
-            r.data.user.id,
-            { full_name: cleanProfile.full_name, whatsapp: cleanProfile.whatsapp },
-            email,
-          );
-        }
-        if (!r.data.session && hasSupabaseConfig()) {
+        if (r.error) throw r.error;
+
+        if (r.data.session && r.data.user) {
+          await saveProfile({ data: cleanProfile });
+          await client.invalidateQueries({ queryKey: ['parent-account', r.data.user.id] });
+          await client.invalidateQueries({ queryKey: ['parent-orders', r.data.user.id] });
+        } else {
           setMessage('Check your email and confirm your account before signing in.');
         }
       } else {
-        if (isOfflineMode) {
-          const account = authenticateOfflineParent({ identifier: email, password });
-          await completeOfflineSignIn(account);
-          return;
-        }
-        const storedMatch = !email.includes('@') ? findStoredParentAccount(email) : null;
-        if (!email.includes('@') && storedMatch) {
-          const account = authenticateOfflineParent({ identifier: email, password });
-          await completeOfflineSignIn(account);
-          return;
-        }
-        const loginEmail = storedMatch?.email || email;
-        const r = await supabase.auth.signInWithPassword({ email: loginEmail, password });
-        if (r.error) {
-          if (isConnectionError(r.error)) {
-            const account = authenticateOfflineParent({ identifier: email, password });
-            await completeOfflineSignIn(account);
-            return;
-          }
-          throw r.error;
+        const r = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+        if (r.error) throw r.error;
+        if (r.data.user) {
+          await client.invalidateQueries({ queryKey: ['parent-account', r.data.user.id] });
+          await client.invalidateQueries({ queryKey: ['parent-orders', r.data.user.id] });
         }
       }
     } catch (e) {
-      if (isConnectionError(e)) {
-        try {
-          if (mode === 'signup') {
-            const cleanProfile = parentProfileSchema.parse({
-              full_name: fullName,
-              whatsapp: whatsapp.replace(/\s/g, ''),
-            });
-            const account = registerOfflineParent({
-              email,
-              password,
-              fullName: cleanProfile.full_name,
-              whatsapp: cleanProfile.whatsapp,
-            });
-            await completeOfflineSignIn(account);
-            return;
-          }
-          if (mode === 'login') {
-            const account = authenticateOfflineParent({ identifier: email, password });
-            await completeOfflineSignIn(account);
-            return;
-          }
-        } catch (fallbackErr) {
-          setError(fallbackErr instanceof Error ? fallbackErr.message : 'Please try again.');
-          return;
-        }
-      }
       setError(e instanceof Error ? e.message : 'Please try again.');
     } finally {
       setBusy(false);
@@ -208,7 +121,7 @@ function ParentAuth() {
                 type="text"
                 autoComplete="name"
                 maxLength={120}
-                placeholder="e.g. Chanda Phiri"
+                placeholder="Enter your full name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required
@@ -218,7 +131,7 @@ function ParentAuth() {
               <Input
                 type="tel"
                 autoComplete="tel"
-                placeholder="0972 235 211"
+                placeholder="e.g. 0972235211"
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value.replace(/\s/g, ''))}
                 required
@@ -226,11 +139,11 @@ function ParentAuth() {
             </Field>
           </>
         )}
-        <Field label={mode === 'login' ? 'Email address or WhatsApp number' : 'Email address'}>
+        <Field label="Email address">
           <Input
-            type={mode === 'login' ? 'text' : 'email'}
-            autoComplete={mode === 'login' ? 'username' : 'email'}
-            placeholder={mode === 'login' ? 'Email or WhatsApp number' : 'name@example.com'}
+            type="email"
+            autoComplete="email"
+            placeholder="Enter your email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -265,17 +178,6 @@ function ParentAuth() {
           {busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : 'Sign in'}
           <ArrowRight />
         </Button>
-        {offlineAvailable && (
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11 w-full"
-            disabled={busy}
-            onClick={() => void signInOfflineDemo('parent@ranchdale.academy')}
-          >
-            Continue with sample parent account
-          </Button>
-        )}
       </form>
       <div className="mt-4 flex flex-wrap justify-between gap-2">
         <Button
@@ -303,22 +205,32 @@ function ParentAuth() {
   );
 }
 
-function Profile({ userId, userEmail }: { userId: string; userEmail: string }) {
+function Profile({
+  userId,
+  userEmail,
+  initialFullName,
+  initialWhatsapp,
+}: {
+  userId: string;
+  userEmail: string;
+  initialFullName: string;
+  initialWhatsapp: string;
+}) {
   const { data } = useSuspenseQuery(parentAccountQuery(userId));
   const client = useQueryClient();
   const save = useServerFn(saveParentProfile);
   const saveKid = useServerFn(saveChild);
   const remove = useServerFn(deleteChild);
-  const [name, setName] = useState(data.profile?.full_name ?? '');
-  const [phone, setPhone] = useState(data.profile?.whatsapp ?? '');
+  const [name, setName] = useState(data.profile?.full_name ?? initialFullName);
+  const [phone, setPhone] = useState(data.profile?.whatsapp ?? initialWhatsapp);
   const [child, setChild] = useState<z.infer<typeof childSchema> | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    setName(data.profile?.full_name ?? '');
-    setPhone(data.profile?.whatsapp ?? '');
-  }, [data.profile?.full_name, data.profile?.whatsapp]);
+    setName(data.profile?.full_name ?? initialFullName);
+    setPhone(data.profile?.whatsapp ?? initialWhatsapp);
+  }, [data.profile?.full_name, data.profile?.whatsapp, initialFullName, initialWhatsapp]);
 
   async function perform(fn: () => Promise<unknown>) {
     setBusy(true);
@@ -337,8 +249,6 @@ function Profile({ userId, userEmail }: { userId: string; userEmail: string }) {
     }
   }
 
-  const isOffline = () => !hasSupabaseConfig() || Boolean(getOfflineDemoSession());
-
   return (
     <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -352,11 +262,9 @@ function Profile({ userId, userEmail }: { userId: string; userEmail: string }) {
           onClick={async () => {
             await client.cancelQueries();
             client.clear();
-            signOutOfflineDemo();
-            try {
-              await supabase.auth.signOut({ scope: 'local' });
-            } catch {
-              /* ignore remote sign-out failure */
+            const { error: signOutErr } = await supabase.auth.signOut({ scope: 'local' });
+            if (signOutErr) {
+              toast.error(signOutErr.message);
             }
           }}
         >
@@ -381,17 +289,7 @@ function Profile({ userId, userEmail }: { userId: string; userEmail: string }) {
           e.preventDefault();
           await perform(async () => {
             const parsed = parentProfileSchema.parse({ full_name: name, whatsapp: phone });
-            if (isOffline()) {
-              return saveStoredParentProfile(userId, parsed, userEmail);
-            }
-            try {
-              return await save({ data: parsed });
-            } catch (err) {
-              if (isConnectionError(err)) {
-                return saveStoredParentProfile(userId, parsed, userEmail);
-              }
-              throw err;
-            }
+            return save({ data: parsed });
           });
         }}
       >
@@ -401,7 +299,7 @@ function Profile({ userId, userEmail }: { userId: string; userEmail: string }) {
         <Field label="WhatsApp number">
           <Input
             type="tel"
-            placeholder="0972 235 211"
+            placeholder="e.g. 0972235211"
             required
             value={phone}
             onChange={(e) => setPhone(e.target.value.replace(/\s/g, ''))}
@@ -445,19 +343,7 @@ function Profile({ userId, userEmail }: { userId: string; userEmail: string }) {
                   disabled={busy}
                   onClick={async () => {
                     if (!window.confirm(`Remove ${c.name} from your saved children?`)) return;
-                    await perform(async () => {
-                      if (isOffline()) {
-                        return deleteStoredChild(userId, c.id, userEmail);
-                      }
-                      try {
-                        return await remove({ data: { id: c.id } });
-                      } catch (err) {
-                        if (isConnectionError(err)) {
-                          return deleteStoredChild(userId, c.id, userEmail);
-                        }
-                        throw err;
-                      }
-                    });
+                    await perform(async () => remove({ data: { id: c.id } }));
                   }}
                 >
                   <Trash2 />
@@ -474,17 +360,7 @@ function Profile({ userId, userEmail }: { userId: string; userEmail: string }) {
               e.preventDefault();
               const ok = await perform(async () => {
                 const parsed = childSchema.parse(child);
-                if (isOffline()) {
-                  return saveStoredChild(userId, parsed, userEmail);
-                }
-                try {
-                  return await saveKid({ data: parsed });
-                } catch (err) {
-                  if (isConnectionError(err)) {
-                    return saveStoredChild(userId, parsed, userEmail);
-                  }
-                  throw err;
-                }
+                return saveKid({ data: parsed });
               });
               if (ok) setChild(null);
             }}

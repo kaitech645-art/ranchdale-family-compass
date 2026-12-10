@@ -6,15 +6,6 @@ import { ArrowRight, MessageCircle, Copy, ShoppingBag } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/admin/shared';
-import {
-  getOfflineDemoSession,
-  hasSupabaseConfig,
-  isConnectionError,
-} from '@/integrations/supabase/client';
-import {
-  cancelStoredOrder,
-  placeStoredOrder,
-} from '@/lib/shop/offline-parent-store';
 import { parentAccountQuery, parentOrdersQuery } from '@/lib/shop/order-queries';
 import { placeOrder, cancelOrder } from '@/lib/shop/orders.functions';
 import { shopQuery } from '@/lib/shop/queries';
@@ -36,11 +27,11 @@ export function Checkout() {
   ) : !user ? (
     <SignInPrompt title="Sign in to place your order" text="Your bag is saved while you sign in." />
   ) : (
-    <CheckoutForm userId={user.id} userEmail={user.email ?? ''} />
+    <CheckoutForm userId={user.id} />
   );
 }
 
-function CheckoutForm({ userId, userEmail }: { userId: string; userEmail: string }) {
+function CheckoutForm({ userId }: { userId: string }) {
   const { data: account } = useSuspenseQuery(parentAccountQuery(userId));
   const { data: shop } = useSuspenseQuery(shopQuery);
   const { lines, clear, openBag } = useShop();
@@ -61,7 +52,6 @@ function CheckoutForm({ userId, userEmail }: { userId: string; userEmail: string
   const total = resolved.reduce((t, l) => t + l.quantity * l.variant.price, 0);
   const valid = resolved.length > 0 && resolved.length === lines.length && resolved.every((l) => l.available);
   const complete = !!account.profile?.full_name && !!account.profile?.whatsapp && !!account.children.length;
-  const isOffline = () => !hasSupabaseConfig() || Boolean(getOfflineDemoSession());
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8">
@@ -127,20 +117,7 @@ function CheckoutForm({ userId, userEmail }: { userId: string; userEmail: string
               setBusy(true);
               setError('');
               try {
-                let order: { id: string; order_number: string };
-                if (isOffline()) {
-                  order = placeStoredOrder(userId, child, lines, shop.items, userEmail);
-                } else {
-                  try {
-                    order = await place({ data: { childId: child, lines } });
-                  } catch (err) {
-                    if (isConnectionError(err)) {
-                      order = placeStoredOrder(userId, child, lines, shop.items, userEmail);
-                    } else {
-                      throw err;
-                    }
-                  }
-                }
+                const order = await place({ data: { childId: child, lines } });
                 clear();
                 await client.invalidateQueries({ queryKey: ['parent-orders', userId] });
                 await client.invalidateQueries({ queryKey: ['staff-uniform-orders'] });
@@ -174,17 +151,15 @@ export function ParentOrders({ id }: { id?: string }) {
   ) : !user ? (
     <SignInPrompt title="My orders" text="Sign in to view your private uniform orders." />
   ) : (
-    <OrderList userId={user.id} userEmail={user.email ?? ''} id={id} />
+    <OrderList userId={user.id} id={id} />
   );
 }
 
 function OrderList({
   userId,
-  userEmail,
   id,
 }: {
   userId: string;
-  userEmail: string;
   id?: string | undefined;
 }) {
   const { data: orders } = useSuspenseQuery(parentOrdersQuery(userId));
@@ -192,7 +167,6 @@ function OrderList({
   const cancel = useServerFn(cancelOrder);
   const [busy, setBusy] = useState(false);
   const selected = id ? orders.find((o) => o.id === id) : null;
-  const isOffline = () => !hasSupabaseConfig() || Boolean(getOfflineDemoSession());
 
   if (id) {
     return selected ? (
@@ -255,19 +229,7 @@ function OrderList({
                   if (!window.confirm(`Cancel order ${o.order_number}?`)) return;
                   setBusy(true);
                   try {
-                    if (isOffline()) {
-                      cancelStoredOrder(userId, o.id, userEmail);
-                    } else {
-                      try {
-                        await cancel({ data: { id: o.id } });
-                      } catch (err) {
-                        if (isConnectionError(err)) {
-                          cancelStoredOrder(userId, o.id, userEmail);
-                        } else {
-                          throw err;
-                        }
-                      }
-                    }
+                    await cancel({ data: { id: o.id } });
                     await client.invalidateQueries({ queryKey: ['parent-orders', userId] });
                     await client.invalidateQueries({ queryKey: ['staff-uniform-orders'] });
                     await client.invalidateQueries({ queryKey: ['staff-reports'] });

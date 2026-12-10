@@ -80,10 +80,12 @@ export function DataTable({
   headers,
   children,
   empty = false,
+  emptyMessage = 'No records found',
 }: {
   headers: ReactNode[];
   children: ReactNode;
   empty?: boolean;
+  emptyMessage?: string;
 }) {
   return (
     <div className="overflow-x-auto border-y border-border bg-card">
@@ -102,7 +104,7 @@ export function DataTable({
       {empty && (
         <div className="py-14 text-center text-muted-foreground">
           <Inbox className="mx-auto mb-3 size-7" />
-          <p>No records found</p>
+          <p>{emptyMessage}</p>
         </div>
       )}
     </div>

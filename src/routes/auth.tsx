@@ -5,12 +5,11 @@ import { createFileRoute, Link, useNavigate, redirect } from '@tanstack/react-ro
 import { ArrowLeft, LogIn, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { hasSupabaseConfig, isConnectionError, signInOfflineDemo, supabase } from '@/integrations/supabase/client';
+import { hasSupabaseConfig, supabase } from '@/integrations/supabase/client';
 import { useAdminTheme } from '@/hooks/use-admin-theme';
-import { serverAuthStatusQuery } from '@/lib/admin/auth-status';
 import { meQuery } from '@/lib/admin/queries';
 import { canManageShop, canReadOrders } from '@/lib/admin/roles';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { Field } from '@/components/admin/shared';
 
 export const Route = createFileRoute('/auth')({
@@ -23,7 +22,6 @@ export function Auth() {
   useAdminTheme({ forceLight: true });
   const navigate = useNavigate();
   const client = useQueryClient();
-  const { data: serverStatus } = useQuery(serverAuthStatusQuery);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
@@ -32,46 +30,25 @@ export function Auth() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  const offlineAvailable = !hasSupabaseConfig() || serverStatus?.configured === false;
-
-  async function enterOfflinePortal(userEmail?: string) {
-    signInOfflineDemo(userEmail || 'admin@ranchdale.academy');
-    await client.invalidateQueries({ queryKey: ['me'] });
-    await navigate({ to: '/dashboard' });
-  }
-
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError('');
     setMessage('');
     try {
-      const status = serverStatus ?? (await client.ensureQueryData(serverAuthStatusQuery));
-      const isOfflineMode = !hasSupabaseConfig() || !status.configured;
+      if (!hasSupabaseConfig()) {
+        throw new Error('Staff authentication is not configured. Please try again later.');
+      }
 
       if (forgot) {
-        if (isOfflineMode) {
-          setMessage('If this email has a staff account, a password reset link will arrive shortly.');
-          return;
-        }
         const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: authReturnUrl('/reset-password', window.location.origin),
         });
-        if (resetErr && !isConnectionError(resetErr)) throw resetErr;
+        if (resetErr) throw resetErr;
         setMessage('If this email has a staff account, a password reset link will arrive shortly.');
       } else {
-        if (isOfflineMode) {
-          await enterOfflinePortal(email);
-          return;
-        }
         const { error: signInErr } = await supabase.auth.signInWithPassword({ email, password });
-        if (signInErr) {
-          if (isConnectionError(signInErr)) {
-            await enterOfflinePortal(email);
-            return;
-          }
-          throw signInErr;
-        }
+        if (signInErr) throw signInErr;
         const me = await client.fetchQuery({ ...meQuery, staleTime: 0 });
         if (!canReadOrders(me.roles)) {
           try {
@@ -85,10 +62,6 @@ export function Auth() {
         await navigate({ to: canManageShop(me.roles) ? '/dashboard' : '/staff/reports' });
       }
     } catch (err) {
-      if (isConnectionError(err)) {
-        await enterOfflinePortal(email);
-        return;
-      }
       setError(err instanceof Error ? err.message : 'Sign-in failed. Please try again.');
     } finally {
       setBusy(false);
@@ -153,16 +126,6 @@ export function Auth() {
             {busy ? <Loader2 className="animate-spin" /> : <LogIn />}
             {forgot ? 'Send reset link' : 'Sign in'}
           </Button>
-          {offlineAvailable && (
-            <Button
-              type="button"
-              variant="outline"
-              className="h-11 w-full"
-              onClick={() => void enterOfflinePortal()}
-            >
-              Open staff portal preview
-            </Button>
-          )}
           <Button
             type="button"
             variant="link"

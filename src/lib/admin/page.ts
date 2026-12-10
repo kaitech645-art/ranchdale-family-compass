@@ -1,6 +1,4 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { hasSupabaseConfig } from '@/integrations/supabase/client';
-import { offlineDemoMe } from './offline-data';
 import { meQuery } from './queries';
 import { canView, type ModuleKey } from './roles';
 
@@ -21,13 +19,9 @@ export function adminHead(name: string) {
 }
 
 export async function loadModule(queryClient: QueryClient, module: ModuleKey) {
-  try {
-    const me = await queryClient.ensureQueryData(meQuery);
-    if (hasSupabaseConfig() && me.id !== offlineDemoMe.id && !canView(me.roles, module)) {
-      return offlineDemoMe;
-    }
-    return me;
-  } catch {
-    return offlineDemoMe;
+  const me = await queryClient.ensureQueryData(meQuery);
+  if (!canView(me.roles, module)) {
+    throw new Error('You do not have permission to view this section.');
   }
+  return me;
 }

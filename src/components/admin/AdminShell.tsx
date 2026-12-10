@@ -21,7 +21,8 @@ import { Input } from '@/components/ui/input';
 import { meQuery } from '@/lib/admin/queries';
 import { canView, canManageShop, canReadOrders, primaryRole, ROLE_LABELS, type ModuleKey } from '@/lib/admin/roles';
 import { useAdminTheme } from '@/hooks/use-admin-theme';
-import { signOutOfflineDemo, supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 import emblem from '@/assets/ranchdale-emblem.png';
 
 const nav = [
@@ -53,11 +54,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
   async function logout() {
     await queryClient.cancelQueries();
     queryClient.clear();
-    signOutOfflineDemo();
-    try {
-      await supabase.auth.signOut({ scope: 'local' });
-    } catch {
-      // ignore remote/invalid-key sign-out errors
+    const { error } = await supabase.auth.signOut({ scope: 'local' });
+    if (error) {
+      toast.error(error.message);
+      return;
     }
     await navigate({ to: '/staff/login', replace: true });
   }

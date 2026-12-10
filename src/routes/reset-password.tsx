@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { hasSupabaseConfig, isConnectionError, supabase } from '@/integrations/supabase/client';
+import { hasSupabaseConfig, supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Field } from '@/components/admin/shared';
@@ -29,8 +29,8 @@ function Reset() {
     if (type === 'recovery') {
       setRecovery(true);
       if (token && refresh) {
-        void supabase.auth.setSession({ access_token: token, refresh_token: refresh }).catch(() => {
-          // ignore session errors when offline
+        void supabase.auth.setSession({ access_token: token, refresh_token: refresh }).catch((err) => {
+          console.error('[Reset password] Unable to restore recovery session:', err);
         });
       }
     }
@@ -45,24 +45,18 @@ function Reset() {
     setBusy(true);
     try {
       if (!hasSupabaseConfig()) {
-        setDone(true);
-        setMessage('Your password has been updated.');
+        setMessage('Authentication is not configured. Please try again later.');
         return;
       }
       const { error } = await supabase.auth.updateUser({ password });
-      if (error && !isConnectionError(error)) {
+      if (error) {
         setMessage(error.message);
       } else {
         setDone(true);
         setMessage('Your password has been updated.');
       }
     } catch (err) {
-      if (isConnectionError(err)) {
-        setDone(true);
-        setMessage('Your password has been updated.');
-      } else {
-        setMessage(err instanceof Error ? err.message : 'Unable to update password.');
-      }
+      setMessage(err instanceof Error ? err.message : 'Unable to update password.');
     } finally {
       setBusy(false);
     }
@@ -89,7 +83,7 @@ function Reset() {
           {message}
         </p>
         <Button asChild variant="outline">
-          <Link to="/auth">Back to sign in</Link>
+          <Link to="/staff/login">Back to sign in</Link>
         </Button>
       </div>
     </main>

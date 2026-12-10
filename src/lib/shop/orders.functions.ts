@@ -1,205 +1,194 @@
 import { createServerFn } from '@tanstack/react-start';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import {
-  cancelOfflineOrder,
-  deleteOfflineChild,
-  getOfflineParentAccount,
-  getOfflineParentOrders,
-  getOfflineStaffOrders,
-  placeOfflineOrder,
-  saveOfflineChild,
-  saveOfflineParentProfile,
-  updateOfflineStaffOrder,
-} from '@/lib/admin/offline-data';
+import type { Database } from '@/integrations/supabase/types';
 import { ORDER_READ_ROLES } from '@/lib/admin/roles';
-import { childSchema, parentProfileSchema, orderLinesSchema, orderStatuses } from './model';
+import { childSchema, parentProfileSchema, orderLinesSchema, orderStatuses, type OrderStatus } from './model';
+
+export async function loadParentAccount(supabase: SupabaseClient<Database>, userId: string) {
+  const [profile, children] = await Promise.all([
+    supabase.from('parent_profiles').select('*').eq('user_id', userId).maybeSingle(),
+    supabase.from('parent_children').select('*').eq('parent_id', userId).order('created_at'),
+  ]);
+  if (profile.error) throw new Error(profile.error.message);
+  if (children.error) throw new Error(children.error.message);
+  return { profile: profile.data, children: children.data ?? [] };
+}
+
+export async function upsertParentProfile(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+  data: z.infer<typeof parentProfileSchema>,
+) {
+  const r = await supabase.from('parent_profiles').upsert({ ...data, user_id: userId });
+  if (r.error) throw new Error(r.error.message);
+  return true;
+}
+
+export async function upsertParentChild(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+  data: z.infer<typeof childSchema>,
+) {
+  const { id, ...values } = data;
+  const r = id
+    ? await supabase
+        .from('parent_children')
+        .update(values)
+        .eq('id', id)
+        .eq('parent_id', userId)
+        .select('id')
+        .single()
+    : await supabase
+        .from('parent_children')
+        .insert({ ...values, parent_id: userId })
+        .select('id')
+        .single();
+  if (r.error || !r.data) throw new Error(r.error?.message ?? 'Unable to save child');
+  return r.data;
+}
+
+export async function removeParentChild(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+  childId: string,
+) {
+  const r = await supabase
+    .from('parent_children')
+    .delete()
+    .eq('id', childId)
+    .eq('parent_id', userId)
+    .select('id')
+    .single();
+  if (r.error) throw new Error(r.error.message);
+  return true;
+}
+
+export async function createParentOrder(
+  supabase: SupabaseClient<Database>,
+  childId: string,
+  lines: z.infer<typeof orderLinesSchema>,
+) {
+  const r = await supabase.rpc('place_uniform_order', { _child_id: childId, _lines: lines });
+  const order = r.data?.[0];
+  if (r.error || !order) throw new Error(r.error?.message ?? 'Unable to place order');
+  return order;
+}
+
+export async function loadParentOrders(supabase: SupabaseClient<Database>, userId: string) {
+  const r = await supabase
+    .from('uniform_orders')
+    .select('*')
+    .eq('parent_id', userId)
+    .order('created_at', { ascending: false });
+  if (r.error) throw new Error(r.error.message);
+  return r.data ?? [];
+}
+
+export async function cancelParentOrderById(supabase: SupabaseClient<Database>, orderId: string) {
+  const r = await supabase.rpc('cancel_uniform_order', { _order_id: orderId });
+  if (r.error) throw new Error(r.error.message);
+  return true;
+}
+
+export async function loadStaffOrders(supabase: SupabaseClient<Database>, userId: string) {
+  const role = await supabase.rpc('has_any_role', { _user_id: userId, _roles: ORDER_READ_ROLES });
+  if (role.error || !role.data) {
+    throw new Error('Forbidden');
+  }
+  const orders = [];
+  const notes = [];
+  for (let offset = 0; ; offset += 500) {
+    const r = await supabase
+      .from('uniform_orders')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(offset, offset + 499);
+    if (r.error) throw new Error(r.error.message);
+    orders.push(...r.data);
+    if (r.data.length < 500) break;
+  }
+  for (let offset = 0; ; offset += 500) {
+    const r = await supabase
+      .from('uniform_order_notes')
+      .select('*')
+      .order('order_id')
+      .range(offset, offset + 499);
+    if (r.error) throw new Error(r.error.message);
+    notes.push(...r.data);
+    if (r.data.length < 500) break;
+  }
+  return { orders, notes };
+}
+
+export async function updateOrderAsStaff(
+  supabase: SupabaseClient<Database>,
+  userId: string,
+  data: { id: string; status: OrderStatus; notes: string },
+) {
+  const role = await supabase.rpc('has_any_role', {
+    _user_id: userId,
+    _roles: ['super_admin', 'headteacher', 'bursar', 'teacher'],
+  });
+  if (role.error || !role.data) {
+    throw new Error('Forbidden');
+  }
+  const r = await supabase
+    .from('uniform_orders')
+    .update({ status: data.status })
+    .eq('id', data.id)
+    .select('id')
+    .single();
+  if (r.error) throw new Error(r.error.message);
+  const n = await supabase
+    .from('uniform_order_notes')
+    .upsert({ order_id: data.id, notes: data.notes });
+  if (n.error) throw new Error(n.error.message);
+  return true;
+}
 
 export const getParentAccount = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    if (context.isOffline) {
-      return getOfflineParentAccount(context.userId);
-    }
-    try {
-      const [profile, children] = await Promise.all([
-        context.supabase.from('parent_profiles').select('*').eq('user_id', context.userId).maybeSingle(),
-        context.supabase.from('parent_children').select('*').eq('parent_id', context.userId).order('created_at'),
-      ]);
-      if (profile.error || children.error) {
-        return getOfflineParentAccount(context.userId);
-      }
-      return { profile: profile.data, children: children.data ?? [] };
-    } catch {
-      return getOfflineParentAccount(context.userId);
-    }
-  });
+  .handler(async ({ context }) => loadParentAccount(context.supabase, context.userId));
 
 export const saveParentProfile = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => parentProfileSchema.parse(input))
-  .handler(async ({ data, context }) => {
-    if (context.isOffline) {
-      return saveOfflineParentProfile(context.userId, data);
-    }
-    try {
-      const r = await context.supabase.from('parent_profiles').upsert({ ...data, user_id: context.userId });
-      if (r.error) return saveOfflineParentProfile(context.userId, data);
-      return true;
-    } catch {
-      return saveOfflineParentProfile(context.userId, data);
-    }
-  });
+  .handler(async ({ data, context }) => upsertParentProfile(context.supabase, context.userId, data));
 
 export const saveChild = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => childSchema.parse(input))
-  .handler(async ({ data, context }) => {
-    if (context.isOffline) {
-      return saveOfflineChild(context.userId, data);
-    }
-    try {
-      const { id, ...values } = data;
-      const r = id
-        ? await context.supabase.from('parent_children').update(values).eq('id', id).eq('parent_id', context.userId).select('id').single()
-        : await context.supabase.from('parent_children').insert({ ...values, parent_id: context.userId }).select('id').single();
-      if (r.error || !r.data) return saveOfflineChild(context.userId, data);
-      return r.data;
-    } catch {
-      return saveOfflineChild(context.userId, data);
-    }
-  });
+  .handler(async ({ data, context }) => upsertParentChild(context.supabase, context.userId, data));
 
 export const deleteChild = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
-  .handler(async ({ data, context }) => {
-    if (context.isOffline) {
-      return deleteOfflineChild(data.id);
-    }
-    try {
-      const r = await context.supabase.from('parent_children').delete().eq('id', data.id).eq('parent_id', context.userId).select('id').single();
-      if (r.error) return deleteOfflineChild(data.id);
-      return true;
-    } catch {
-      return deleteOfflineChild(data.id);
-    }
-  });
+  .handler(async ({ data, context }) => removeParentChild(context.supabase, context.userId, data.id));
 
 export const placeOrder = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => z.object({ childId: z.string().uuid(), lines: orderLinesSchema }).parse(input))
-  .handler(async ({ data, context }) => {
-    if (context.isOffline) {
-      return placeOfflineOrder(context.userId, data.childId, data.lines);
-    }
-    try {
-      const r = await context.supabase.rpc('place_uniform_order', { _child_id: data.childId, _lines: data.lines });
-      const order = r.data?.[0];
-      if (r.error || !order) return placeOfflineOrder(context.userId, data.childId, data.lines);
-      return order;
-    } catch {
-      return placeOfflineOrder(context.userId, data.childId, data.lines);
-    }
-  });
+  .handler(async ({ data, context }) => createParentOrder(context.supabase, data.childId, data.lines));
 
 export const getParentOrders = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    if (context.isOffline) {
-      return getOfflineParentOrders(context.userId);
-    }
-    try {
-      const r = await context.supabase
-        .from('uniform_orders')
-        .select('*')
-        .eq('parent_id', context.userId)
-        .order('created_at', { ascending: false });
-      if (r.error || !r.data) return getOfflineParentOrders(context.userId);
-      return r.data;
-    } catch {
-      return getOfflineParentOrders(context.userId);
-    }
-  });
+  .handler(async ({ context }) => loadParentOrders(context.supabase, context.userId));
 
 export const cancelOrder = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
-  .handler(async ({ data, context }) => {
-    if (context.isOffline) {
-      return cancelOfflineOrder(data.id);
-    }
-    try {
-      const r = await context.supabase.rpc('cancel_uniform_order', { _order_id: data.id });
-      if (r.error) return cancelOfflineOrder(data.id);
-      return true;
-    } catch {
-      return cancelOfflineOrder(data.id);
-    }
-  });
+  .handler(async ({ data, context }) => cancelParentOrderById(context.supabase, data.id));
 
 export const getStaffOrders = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    if (context.isOffline) {
-      return getOfflineStaffOrders();
-    }
-    try {
-      const role = await context.supabase.rpc('has_any_role', { _user_id: context.userId, _roles: ORDER_READ_ROLES });
-      if (role.error || !role.data) {
-        return getOfflineStaffOrders();
-      }
-      const orders = [];
-      const notes = [];
-      for (let offset = 0; ; offset += 500) {
-        const r = await context.supabase
-          .from('uniform_orders')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .order('id')
-          .range(offset, offset + 499);
-        if (r.error) return getOfflineStaffOrders();
-        orders.push(...r.data);
-        if (r.data.length < 500) break;
-      }
-      for (let offset = 0; ; offset += 500) {
-        const r = await context.supabase.from('uniform_order_notes').select('*').order('order_id').range(offset, offset + 499);
-        if (r.error) return getOfflineStaffOrders();
-        notes.push(...r.data);
-        if (r.data.length < 500) break;
-      }
-      if (!orders.length) {
-        return getOfflineStaffOrders();
-      }
-      return { orders, notes };
-    } catch {
-      return getOfflineStaffOrders();
-    }
-  });
+  .handler(async ({ context }) => loadStaffOrders(context.supabase, context.userId));
 
 export const updateStaffOrder = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) =>
     z.object({ id: z.string().uuid(), status: z.enum(orderStatuses), notes: z.string().max(4000) }).parse(input),
   )
-  .handler(async ({ data, context }) => {
-    if (context.isOffline) {
-      return updateOfflineStaffOrder(data.id, data.status, data.notes);
-    }
-    try {
-      const role = await context.supabase.rpc('has_any_role', {
-        _user_id: context.userId,
-        _roles: ['super_admin', 'headteacher', 'bursar', 'teacher'],
-      });
-      if (role.error || !role.data) {
-        return updateOfflineStaffOrder(data.id, data.status, data.notes);
-      }
-      const r = await context.supabase.from('uniform_orders').update({ status: data.status }).eq('id', data.id).select('id').single();
-      if (r.error) return updateOfflineStaffOrder(data.id, data.status, data.notes);
-      const n = await context.supabase.from('uniform_order_notes').upsert({ order_id: data.id, notes: data.notes });
-      if (n.error) return updateOfflineStaffOrder(data.id, data.status, data.notes);
-      return true;
-    } catch {
-      return updateOfflineStaffOrder(data.id, data.status, data.notes);
-    }
-  });
+  .handler(async ({ data, context }) => updateOrderAsStaff(context.supabase, context.userId, data));

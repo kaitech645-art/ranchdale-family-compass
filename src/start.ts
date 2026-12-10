@@ -1,4 +1,5 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
 
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
@@ -13,9 +14,18 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
     console.error(error);
     return new Response(renderErrorPage(), {
       status: 500,
-      headers: { "content-type": "text/html; charset=utf-8" },
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "Cache-Control": "private, no-store",
+      },
     });
   }
+});
+
+const noStoreMiddleware = createMiddleware({ type: "function" }).server(async ({ next }) => {
+  setResponseHeader("Cache-Control", "private, no-store");
+  setResponseHeader("Pragma", "no-cache");
+  return next();
 });
 
 // Start installs this automatically when src/start.ts is absent; defining the
@@ -26,6 +36,6 @@ const csrfMiddleware = createCsrfMiddleware({
 });
 
 export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth],
+  functionMiddleware: [attachSupabaseAuth, noStoreMiddleware],
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));
