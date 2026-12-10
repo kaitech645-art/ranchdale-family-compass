@@ -62,7 +62,13 @@ export function Auth() {
         await navigate({ to: canManageShop(me.roles) ? '/dashboard' : '/staff/reports' });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign-in failed. Please try again.');
+      const msg = err instanceof Error ? err.message : 'Sign-in failed. Please try again.';
+      console.error('[Staff Auth]', msg);
+      if (msg.toLowerCase().includes('invalid api key')) {
+        setError('Invalid database API key configuration. Verify VITE_SUPABASE_PUBLISHABLE_KEY and SUPABASE_PUBLISHABLE_KEY in your hosting environment and redeploy.');
+      } else {
+        setError(msg);
+      }
     } finally {
       setBusy(false);
     }

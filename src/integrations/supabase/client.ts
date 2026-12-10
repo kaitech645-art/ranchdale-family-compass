@@ -3,19 +3,26 @@ import { createClient, type AuthChangeEvent, type Session } from '@supabase/supa
 import type { Database } from './types';
 import { brokeredPreviewStorage } from './previewAuthStorage';
 
+function cleanEnvValue(value: string | undefined): string {
+  if (!value) return '';
+  return value.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+}
+
 export function readSupabaseEnv() {
   const envProcess = typeof process !== 'undefined' ? process.env : undefined;
-  const url = (
-    import.meta.env['VITE_SUPABASE_URL'] ||
-    envProcess?.['SUPABASE_URL'] ||
-    ''
-  ).trim();
-  const key = (
-    import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] ||
-    envProcess?.['SUPABASE_PUBLISHABLE_KEY'] ||
-    ''
-  ).trim();
-  return { url, key };
+  const isServer = typeof window === 'undefined';
+  const viteUrl = cleanEnvValue(import.meta.env['VITE_SUPABASE_URL']);
+  const procUrl = cleanEnvValue(envProcess?.['SUPABASE_URL']);
+  const viteKey = cleanEnvValue(
+    import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] || import.meta.env['VITE_SUPABASE_ANON_KEY'],
+  );
+  const procKey = cleanEnvValue(
+    envProcess?.['SUPABASE_PUBLISHABLE_KEY'] || envProcess?.['SUPABASE_ANON_KEY'],
+  );
+  return {
+    url: isServer ? procUrl || viteUrl : viteUrl || procUrl,
+    key: isServer ? procKey || viteKey : viteKey || procKey,
+  };
 }
 
 function isPlaceholderValue(value: string): boolean {

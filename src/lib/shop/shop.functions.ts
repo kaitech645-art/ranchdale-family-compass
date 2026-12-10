@@ -1,42 +1,23 @@
 import { createServerFn } from '@tanstack/react-start';
-import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import type { Database } from '@/integrations/supabase/types';
+import {
+  createPerRequestSupabaseClient,
+  hasSupabaseConfig,
+  readSupabaseEnv,
+} from '@/integrations/supabase/client';
 import { itemSchema, settingsSchema, defaultSettings, type Item } from './model';
 
 export async function loadShopData() {
-  const envProcess = typeof process !== 'undefined' ? process.env : undefined;
-  const key = (
-    envProcess?.['SUPABASE_PUBLISHABLE_KEY'] ||
-    import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] ||
-    ''
-  ).trim();
-  const url = (
-    envProcess?.['SUPABASE_URL'] ||
-    import.meta.env['VITE_SUPABASE_URL'] ||
-    ''
-  ).trim();
-
-  if (!key || !url || !/^https?:\/\//i.test(url)) {
+  if (!hasSupabaseConfig()) {
     console.error('[Uniform Shop] Missing or invalid Supabase configuration.');
     throw new Error('Unable to load the uniform shop right now.');
   }
 
+  const { url } = readSupabaseEnv();
+
   try {
-    const client = createClient<Database>(url, key, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      global: {
-        fetch: (input, init) => {
-          const h = new Headers(init?.headers);
-          if (key.startsWith('sb_') && h.get('Authorization') === `Bearer ${key}`) {
-            h.delete('Authorization');
-          }
-          h.set('apikey', key);
-          return fetch(input, { ...init, headers: h });
-        },
-      },
-    });
+    const client = createPerRequestSupabaseClient();
 
     const [products, settings] = await Promise.all([
       client.from('uniforms').select('*').eq('active', true).order('created_at'),
