@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '@/integrations/supabase/types';
 import {
   enquiryLines,
   enquiryMessage,
@@ -7,7 +9,7 @@ import {
   canParentCancel,
   type Item,
 } from '@/lib/shop/model';
-import { loadShopData } from '@/lib/shop/shop.functions';
+import { deleteUniformItems, loadShopData } from '@/lib/shop/shop.functions';
 import { shopWhatsappLink } from '@/lib/whatsapp';
 
 const supabaseMocks = vi.hoisted(() => ({
@@ -182,5 +184,112 @@ describe('Uniform shop loading without sample fallbacks', () => {
       '[Uniform Shop] Unexpected error loading uniforms:',
       'Network error',
     );
+  });
+
+  it('orders newly uploaded real uniforms ahead of sample items and preserves direct photo URLs', async () => {
+    vi.stubEnv('SUPABASE_URL', 'https://shop-test.supabase.co');
+    vi.stubEnv('SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_test');
+
+    supabaseMocks.from.mockImplementation((table: string) => {
+      if (table === 'uniforms') {
+        return {
+          select: () => ({
+            eq: () => ({
+              order: async () => ({
+                data: [
+                  {
+                    ...item,
+                    id: '00000000-0000-4000-8000-000000000010',
+                    name: 'SAMPLE — Shirt',
+                    is_sample: true,
+                    created_at: '2026-01-01T00:00:00Z',
+                  },
+                  {
+                    ...item,
+                    id: '00000000-0000-4000-8000-000000000011',
+                    name: 'School Blazer',
+                    photos: ['https://cdn.example.com/blazer.jpg'],
+                    is_sample: false,
+                    created_at: '2026-02-01T00:00:00Z',
+                  },
+                ],
+                error: null,
+              }),
+            }),
+          }),
+        };
+      }
+      return {
+        select: () => ({
+          eq: () => ({
+            maybeSingle: async () => ({ data: null, error: null }),
+          }),
+        }),
+      };
+    });
+
+    const data = await loadShopData();
+    expect(data.items.map((i) => i.name)).toEqual(['School Blazer', 'SAMPLE — Shirt']);
+    expect(data.items[0]?.photoUrls).toEqual(['https://cdn.example.com/blazer.jpg']);
+  });
+});
+
+describe('Staff uniform removal', () => {
+  it('deletes uniform rows and cleans up only unreferenced storage photos', async () => {
+    const removedStoragePaths: string[][] = [];
+    const targetId = '00000000-0000-4000-8000-000000000020';
+
+    const mockSupabase = {
+      rpc: vi.fn(async () => ({ data: true, error: null })),
+      from: vi.fn((table: string) => {
+        if (table !== 'uniforms') throw new Error(`Unexpected table ${table}`);
+        return {
+          select: (cols: string) => {
+            if (cols === 'id, photos') {
+              return {
+                in: async () => ({
+                  data: [{ id: targetId, photos: ['unused.jpeg', 'shared.jpeg'] }],
+                  error: null,
+                }),
+              };
+            }
+            return Promise.resolve({
+              data: [{ photos: ['shared.jpeg'] }],
+              error: null,
+            });
+          },
+          delete: () => ({
+            in: () => ({
+              select: async () => ({
+                data: [{ id: targetId }],
+                error: null,
+              }),
+            }),
+          }),
+        };
+      }),
+      storage: {
+        from: () => ({
+          remove: async (paths: string[]) => {
+            removedStoragePaths.push(paths);
+            return { error: null };
+          },
+        }),
+      },
+    } as unknown as SupabaseClient<Database>;
+
+    const result = await deleteUniformItems(mockSupabase, 'staff-1', [targetId]);
+    expect(result.deletedCount).toBe(1);
+    expect(removedStoragePaths).toEqual([['unused.jpeg']]);
+  });
+
+  it('rejects uniform deletion for unauthorized users', async () => {
+    const mockSupabase = {
+      rpc: vi.fn(async () => ({ data: false, error: null })),
+    } as unknown as SupabaseClient<Database>;
+
+    await expect(
+      deleteUniformItems(mockSupabase, 'parent-1', ['00000000-0000-4000-8000-000000000020']),
+    ).rejects.toThrow('Forbidden');
   });
 });

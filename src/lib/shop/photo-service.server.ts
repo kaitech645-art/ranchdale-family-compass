@@ -2,8 +2,27 @@ import { z } from 'zod';
 
 const photoResponse = z.object({ photos: z.array(z.object({ path: z.string(), url: z.string().url() })) });
 
+export const DEFAULT_PHOTO_SERVICE_URL = 'https://ranchdale-family-compass.lovable.app/api/public/uniform-photos';
+
+function toHttpsServiceUrl(candidate: string): string | null {
+  const trimmed = candidate.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
 /** Only call inside a server handler, after selecting active public inventory. */
-export async function publicPhotoUrls(paths: string[], serverUrl: string, publicUrl: string) {
+export async function publicPhotoUrls(
+  paths: string[],
+  serverUrl: string,
+  publicUrl: string,
+  extraServiceUrls: string[] = [],
+) {
   if (!paths.length) return [];
 
   try {
@@ -17,16 +36,27 @@ export async function publicPhotoUrls(paths: string[], serverUrl: string, public
       );
     }
 
-    const address = (process.env['UNIFORM_PHOTO_SERVICE_URL'] || '').trim();
-    if (!address || new URL(address).protocol !== 'https:') {
-      return [];
+    const explicit = toHttpsServiceUrl(process.env['UNIFORM_PHOTO_SERVICE_URL'] || '');
+    const candidates = explicit
+      ? [explicit]
+      : [...new Set([...extraServiceUrls, DEFAULT_PHOTO_SERVICE_URL].map(toHttpsServiceUrl).filter((u): u is string => Boolean(u)))];
+
+    const allowed = new Set(paths);
+    for (const address of candidates) {
+      try {
+        const response = await fetch(address, { signal: AbortSignal.timeout(6000), redirect: 'manual' });
+        if (!response.ok) continue;
+        const { photos } = photoResponse.parse(await response.json());
+        const matched = photos.filter((photo) => allowed.has(photo.path));
+        if (matched.length > 0 || address === explicit) {
+          return matched;
+        }
+      } catch {
+        // Try next candidate photo service URL.
+      }
     }
 
-    const response = await fetch(address, { signal: AbortSignal.timeout(15000), redirect: 'manual' });
-    if (!response.ok) return [];
-    const { photos } = photoResponse.parse(await response.json());
-    const allowed = new Set(paths);
-    return photos.filter((photo) => allowed.has(photo.path));
+    return [];
   } catch {
     return [];
   }

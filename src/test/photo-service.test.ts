@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { activeUniformPhotos, publicPhotoUrls } from '@/lib/shop/photo-service.server';
+import { activeUniformPhotos, DEFAULT_PHOTO_SERVICE_URL, publicPhotoUrls } from '@/lib/shop/photo-service.server';
 
 const mocks = vi.hoisted(() => ({ signed: vi.fn(), from: vi.fn() }));
 vi.mock('@/integrations/supabase/client.server', () => ({
@@ -23,6 +23,20 @@ describe('external-host private photos', () => {
     expect(await publicPhotoUrls(['active/shirt.jpg'], 'https://backend.example', 'https://backend.example'))
       .toEqual([{path:'active/shirt.jpg',url:'https://storage.example/shirt.jpg'}]);
     expect(fetchMock).toHaveBeenCalledWith('https://school.example/api/public/uniform-photos', expect.objectContaining({redirect:'manual'}));
+  });
+  it('falls back to the active photo service URL when UNIFORM_PHOTO_SERVICE_URL is unset', async () => {
+    vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', '');
+    vi.stubEnv('UNIFORM_PHOTO_SERVICE_URL', '');
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({
+      photos: [{ path: 'blazer.jpeg', url: 'https://storage.example/blazer.jpeg' }],
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await publicPhotoUrls(['blazer.jpeg'], 'https://backend.example', 'https://backend.example'))
+      .toEqual([{ path: 'blazer.jpeg', url: 'https://storage.example/blazer.jpeg' }]);
+    expect(fetchMock).toHaveBeenCalledWith(
+      DEFAULT_PHOTO_SERVICE_URL,
+      expect.objectContaining({ redirect: 'manual' }),
+    );
   });
   it('the public service queries only active inventory before signing', async () => {
     vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'test-only-key');

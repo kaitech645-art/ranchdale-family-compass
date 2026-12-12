@@ -14,7 +14,7 @@ export const shopQuery = queryOptions({
       throw error;
     }
   },
-  staleTime: 30_000,
+  staleTime: 0,
 });
 
 export const staffShopQuery = queryOptions({

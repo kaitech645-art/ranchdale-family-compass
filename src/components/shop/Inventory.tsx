@@ -1,17 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { Plus, Pencil, Copy, Trash2, Save, Settings, Ban, X } from 'lucide-react';
+import { Plus, Pencil, Copy, Trash2, Save, Settings, Ban, X, ArrowUpRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Field, Select, Modal, PageHeading } from '@/components/admin/shared';
 import { ProductPhoto } from './shared';
 import { staffShopQuery } from '@/lib/shop/queries';
-import { saveItem, deleteItem } from '@/lib/shop/shop.functions';
+import { saveItem, deleteItems } from '@/lib/shop/shop.functions';
 import { categories, genders, levels, statuses, itemSchema, type Item, type ItemInput } from '@/lib/shop/model';
 import { hasSupabaseConfig, supabase } from '@/integrations/supabase/client';
 
@@ -27,24 +28,33 @@ const blank: ItemInput = {
   photos: [],
   sample_photo: null,
   is_sample: false,
-  active: false,
+  active: true,
 };
 
 export function Inventory() {
   const { data } = useSuspenseQuery(staffShopQuery);
   const client = useQueryClient();
   const save = useServerFn(saveItem);
-  const remove = useServerFn(deleteItem);
+  const removeMany = useServerFn(deleteItems);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [gender, setGender] = useState('');
   const [level, setLevel] = useState('');
   const [visibility, setVisibility] = useState('');
   const [draft, setDraft] = useState<ItemInput | null>(null);
-  const [deleting, setDeleting] = useState<Item | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [pendingDelete, setPendingDelete] = useState<{ ids: string[]; label: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [previews, setPreviews] = useState<string[]>([]);
+
+  useEffect(() => {
+    const valid = new Set(data.items.map((item) => item.id));
+    setSelectedIds((prev) => {
+      const next = prev.filter((id) => valid.has(id));
+      return next.length === prev.length ? prev : next;
+    });
+  }, [data.items]);
 
   async function refresh() {
     await Promise.all([
@@ -85,15 +95,16 @@ export function Inventory() {
         throw new Error('Photo storage is not configured.');
       }
       for (const file of Array.from(files)) {
-        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        const mimeType = file.type === 'image/jpg' ? 'image/jpeg' : file.type;
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) {
           throw new Error('Choose JPG, PNG or WebP photos.');
         }
         if (file.size > 5 * 1024 * 1024) {
           throw new Error('Each photo must be smaller than 5 MB.');
         }
-        const extension = file.type.split('/')[1];
+        const extension = mimeType.split('/')[1] || 'jpeg';
         const path = `${crypto.randomUUID()}.${extension}`;
-        const result = await supabase.storage.from('uniform-photos').upload(path, file, { contentType: file.type });
+        const result = await supabase.storage.from('uniform-photos').upload(path, file, { contentType: mimeType });
         if (result.error) throw result.error;
         paths.push(path);
         const signed = await supabase.storage.from('uniform-photos').createSignedUrl(path, 3600);
@@ -102,7 +113,15 @@ export function Inventory() {
         }
         urls.push(signed.data.signedUrl);
       }
-      setDraft((old) => (old ? { ...old, photos: [...old.photos, ...paths] } : old));
+      setDraft((old) =>
+        old
+          ? {
+              ...old,
+              photos: [...old.photos, ...paths],
+              sample_photo: null,
+            }
+          : old,
+      );
       setPreviews((old) => [...old, ...urls]);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to upload photos');
@@ -121,9 +140,38 @@ export function Inventory() {
       (!visibility || String(i.active) === visibility),
   );
 
+  const sampleItems = data.items.filter((i) => i.is_sample);
+  const selectedSet = new Set(selectedIds);
+  const visibleIds = items.map((i) => i.id);
+  const allVisibleSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedSet.has(id));
+
+  function toggleSelected(id: string, checked: boolean) {
+    setSelectedIds((prev) => {
+      if (checked) {
+        return prev.includes(id) ? prev : [...prev, id];
+      }
+      return prev.filter((itemId) => itemId !== id);
+    });
+  }
+
+  function toggleAllVisible(checked: boolean) {
+    if (checked) {
+      setSelectedIds((prev) => [...new Set([...prev, ...visibleIds])]);
+    } else {
+      const visible = new Set(visibleIds);
+      setSelectedIds((prev) => prev.filter((id) => !visible.has(id)));
+    }
+  }
+
   return (
     <>
       <PageHeading title="Uniform inventory" subtitle={`${data.items.length} uniforms`}>
+        <Button asChild variant="outline">
+          <Link to="/uniforms">
+            View shop
+            <ArrowUpRight />
+          </Link>
+        </Button>
         <Button asChild variant="outline">
           <Link to="/staff/settings">
             <Settings />
@@ -161,10 +209,89 @@ export function Inventory() {
           <option value="false">Hidden</option>
         </Select>
       </div>
+      {data.items.length > 0 && (
+        <div
+          role="region"
+          aria-label="Remove uniforms toolbar"
+          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border bg-card px-4 py-3"
+        >
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <span className="font-medium">
+              {selectedIds.length > 0 ? `${selectedIds.length} selected` : 'Select uniforms to remove'}
+            </span>
+            {visibleIds.length > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={() => toggleAllVisible(!allVisibleSelected)}
+              >
+                {allVisibleSelected ? 'Deselect shown' : `Select all shown (${visibleIds.length})`}
+              </Button>
+            )}
+            {selectedIds.length > 0 && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={busy}
+                onClick={() => setSelectedIds([])}
+              >
+                Clear selection
+              </Button>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={busy || selectedIds.length === 0}
+              onClick={() =>
+                setPendingDelete({
+                  ids: selectedIds,
+                  label:
+                    selectedIds.length === 1
+                      ? 'the selected uniform'
+                      : `${selectedIds.length} selected uniforms`,
+                })
+              }
+            >
+              <Trash2 />
+              Delete selected ({selectedIds.length})
+            </Button>
+            {sampleItems.length > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="text-destructive hover:text-destructive"
+                disabled={busy}
+                onClick={() =>
+                  setPendingDelete({
+                    ids: sampleItems.map((i) => i.id),
+                    label: `all ${sampleItems.length} sample uniforms`,
+                  })
+                }
+              >
+                <Trash2 />
+                Remove sample items ({sampleItems.length})
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
       <div className="divide-y border-y">
         {items.map((item) => (
           <article key={item.id} className="py-6">
             <div className="flex flex-wrap items-start gap-4">
+              <Checkbox
+                className="mt-2"
+                aria-label={`Select ${item.name}`}
+                checked={selectedSet.has(item.id)}
+                onCheckedChange={(checked) => toggleSelected(item.id, checked === true)}
+              />
               <div className="size-20 shrink-0 overflow-hidden rounded-md">
                 <ProductPhoto item={item} />
               </div>
@@ -217,9 +344,9 @@ export function Inventory() {
                   size="icon"
                   title="Delete uniform"
                   aria-label={`Delete ${item.name}`}
-                  onClick={() => setDeleting(item)}
+                  onClick={() => setPendingDelete({ ids: [item.id], label: item.name })}
                 >
-                  <Trash2 />
+                  <Trash2 className="text-destructive" />
                 </Button>
               </div>
             </div>
@@ -396,7 +523,7 @@ export function Inventory() {
             </Field>
             <div className="flex flex-wrap gap-3">
               {previews.map((url, n) => (
-                <div key={url} className="relative size-20">
+                <div key={`${url}-${n}`} className="relative size-20">
                   <img src={url} alt={`Uniform photo ${n + 1}`} className="size-20 rounded-md object-cover" />
                   <Button
                     type="button"
@@ -444,27 +571,34 @@ export function Inventory() {
       </Modal>
       <Modal
         title="Delete uniform?"
-        open={!!deleting}
+        open={!!pendingDelete}
         onClose={() => {
-          if (!busy) setDeleting(null);
+          if (!busy) setPendingDelete(null);
         }}
       >
-        <p className="text-sm">{deleting?.name} will be permanently removed.</p>
+        <p className="text-sm">
+          <strong>{pendingDelete?.label}</strong> will be permanently removed from the shop and inventory.
+        </p>
         <div className="mt-5 flex justify-end gap-3">
-          <Button variant="outline" disabled={busy} onClick={() => setDeleting(null)}>
+          <Button variant="outline" disabled={busy} onClick={() => setPendingDelete(null)}>
             Cancel
           </Button>
           <Button
             variant="destructive"
             disabled={busy}
             onClick={async () => {
-              if (!deleting) return;
+              if (!pendingDelete) return;
               setBusy(true);
               try {
-                await remove({ data: { id: deleting.id } });
-                setDeleting(null);
+                const res = await removeMany({ data: { ids: pendingDelete.ids } });
+                setPendingDelete(null);
+                setSelectedIds([]);
                 await refresh();
-                toast.success('Uniform deleted');
+                toast.success(
+                  res.deletedCount === 1
+                    ? 'Uniform deleted'
+                    : `${res.deletedCount} uniforms deleted`,
+                );
               } catch (e) {
                 toast.error(e instanceof Error ? e.message : 'Unable to delete');
               } finally {
@@ -473,7 +607,7 @@ export function Inventory() {
             }}
           >
             <Trash2 />
-            Delete
+            {busy ? 'Deleting…' : 'Delete permanently'}
           </Button>
         </div>
       </Modal>
