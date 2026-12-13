@@ -342,9 +342,6 @@ export function ShopLayout() {
                 <ArrowLeft className="size-4" />
                 School website
               </a>
-              <Link to="/staff/login" className="text-xs text-ink-muted">
-                Staff login
-              </Link>
             </div>
           </div>
           <p className="border-t border-ink-line py-5 text-center text-xs text-ink-muted">

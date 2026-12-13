@@ -1,4 +1,4 @@
-import { sitePath, SHOP_URL, STAFF_LOGIN_URL } from "@/lib/site-links";
+import { sitePath, SHOP_URL } from "@/lib/site-links";
 import { Mail, MapPin, Phone, Shirt } from "lucide-react";
 
 import logoDark from "@/assets/ranchdale-logo-dark-clean.jpg";
@@ -154,10 +154,7 @@ export function Footer() {
       </div>
       <div className="border-t border-ink-line">
         <p className="mx-auto max-w-6xl px-5 py-5 pb-24 text-center text-xs text-ink-muted sm:px-6 sm:pb-5">
-          © {year} {school.name}. {school.tagline}.{" "}
-          <a href={STAFF_LOGIN_URL} className="underline-offset-2 hover:text-ink-foreground hover:underline">
-            Staff login
-          </a>
+          © {year} {school.name}. {school.tagline}.
         </p>
       </div>
     </footer>
