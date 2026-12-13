@@ -2,16 +2,24 @@ import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
-import { LogOut, Plus, Pencil, Trash2, Save, ArrowRight } from 'lucide-react';
+import { LogOut, Plus, Pencil, Trash2, Save, ArrowRight, MessageCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { hasSupabaseConfig, supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Field, Select } from '@/components/admin/shared';
 import { parentAccountQuery } from '@/lib/shop/order-queries';
+import { shopQuery } from '@/lib/shop/queries';
 import { saveParentProfile, saveChild, deleteChild } from '@/lib/shop/orders.functions';
-import { childSchema, parentProfileSchema } from '@/lib/shop/model';
+import { childSchema, defaultSettings, parentProfileSchema } from '@/lib/shop/model';
+import {
+  displayAccountContact,
+  normalizeZambianPhone,
+  resolveParentLoginIdentifier,
+  resolveParentSignupAuth,
+} from '@/lib/shop/parent-auth';
 import { authReturnUrl } from '@/lib/site-links';
+import { shopWhatsappLink, toWhatsappNumber } from '@/lib/whatsapp';
 import { useShop, ShopSkeleton } from './shared';
 import type { z } from 'zod';
 
@@ -38,15 +46,20 @@ export function Account() {
 
 function ParentAuth() {
   const client = useQueryClient();
+  const { data: shopData } = useSuspenseQuery(shopQuery);
   const saveProfile = useServerFn(saveParentProfile);
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
   const [fullName, setFullName] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+
+  const schoolWhatsapp = toWhatsappNumber(shopData.settings.whatsapp_number)
+    ? shopData.settings.whatsapp_number
+    : defaultSettings.whatsapp_number;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -59,42 +72,80 @@ function ParentAuth() {
       }
 
       if (mode === 'forgot') {
-        const r = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        const trimmed = identifier.trim();
+        if (!trimmed.includes('@')) {
+          throw new Error(
+            'Password reset links require an email address. If you signed up with only your phone number, message the school on WhatsApp for help.',
+          );
+        }
+        const r = await supabase.auth.resetPasswordForEmail(trimmed, {
           redirectTo: authReturnUrl('/reset-password', window.location.origin),
         });
         if (r.error) throw r.error;
         setMessage('If an account exists, a password reset link will arrive by email.');
       } else if (mode === 'signup') {
+        const { usesPhoneAuth, authEmail, whatsapp: normalizedPhone } = resolveParentSignupAuth(
+          identifier,
+          whatsapp,
+        );
         const cleanProfile = parentProfileSchema.parse({
           full_name: fullName,
-          whatsapp: whatsapp.replace(/\s/g, ''),
+          whatsapp: normalizedPhone,
         });
         const r = await supabase.auth.signUp({
-          email: email.trim(),
+          email: authEmail,
           password,
           options: {
-            emailRedirectTo: authReturnUrl('/uniforms/account', window.location.origin),
+            ...(usesPhoneAuth
+              ? {}
+              : { emailRedirectTo: authReturnUrl('/uniforms/account', window.location.origin) }),
             data: {
               full_name: cleanProfile.full_name,
               whatsapp: cleanProfile.whatsapp,
+              phone_account: usesPhoneAuth,
             },
           },
         });
-        if (r.error) throw r.error;
+        if (r.error) {
+          if (usesPhoneAuth && r.error.message.toLowerCase().includes('already registered')) {
+            throw new Error('An account with this phone number already exists. Sign in instead.');
+          }
+          throw r.error;
+        }
 
         if (r.data.session && r.data.user) {
           await saveProfile({ data: cleanProfile });
           await client.invalidateQueries({ queryKey: ['parent-account', r.data.user.id] });
           await client.invalidateQueries({ queryKey: ['parent-orders', r.data.user.id] });
+        } else if (usesPhoneAuth) {
+          const signInAttempt = await supabase.auth.signInWithPassword({
+            email: authEmail,
+            password,
+          });
+          if (signInAttempt.data.session && signInAttempt.data.user) {
+            await saveProfile({ data: cleanProfile });
+            await client.invalidateQueries({ queryKey: ['parent-account', signInAttempt.data.user.id] });
+            await client.invalidateQueries({ queryKey: ['parent-orders', signInAttempt.data.user.id] });
+          } else {
+            throw new Error(
+              'Phone-only accounts require automatic confirmation to be enabled, or enter an email address to confirm your account.',
+            );
+          }
         } else {
           setMessage('Check your email and confirm your account before signing in.');
         }
       } else {
+        const { usesPhoneAuth, authEmail } = resolveParentLoginIdentifier(identifier);
         const r = await supabase.auth.signInWithPassword({
-          email: email.trim(),
+          email: authEmail,
           password,
         });
-        if (r.error) throw r.error;
+        if (r.error) {
+          if (usesPhoneAuth && r.error.message.toLowerCase().includes('invalid login credentials')) {
+            throw new Error('Incorrect phone number or password.');
+          }
+          throw r.error;
+        }
         if (r.data.user) {
           await client.invalidateQueries({ queryKey: ['parent-account', r.data.user.id] });
           await client.invalidateQueries({ queryKey: ['parent-orders', r.data.user.id] });
@@ -127,27 +178,46 @@ function ParentAuth() {
                 required
               />
             </Field>
-            <Field label="WhatsApp number">
+            <Field label="Phone / WhatsApp number">
               <Input
                 type="tel"
                 autoComplete="tel"
                 placeholder="e.g. 0972235211"
                 value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value.replace(/\s/g, ''))}
+                onChange={(e) => setWhatsapp(e.target.value)}
                 required
               />
             </Field>
           </>
         )}
-        <Field label="Email address">
+        <Field
+          label={
+            mode === 'signup'
+              ? 'Email address (optional)'
+              : mode === 'forgot'
+                ? 'Email address'
+                : 'Email or phone number'
+          }
+        >
           <Input
-            type="email"
-            autoComplete="email"
-            placeholder="Enter your email address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
+            type={mode === 'signup' ? 'email' : 'text'}
+            autoComplete={mode === 'signup' ? 'email' : 'username'}
+            placeholder={
+              mode === 'signup'
+                ? 'Leave blank if you don’t have an email'
+                : mode === 'forgot'
+                  ? 'Enter your email address'
+                  : 'Enter your email or phone number'
+            }
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            required={mode !== 'signup'}
           />
+          {mode === 'signup' && (
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              No email? Leave this blank — you can sign in later with your phone number.
+            </p>
+          )}
         </Field>
         {mode !== 'forgot' && (
           <Field label="Password">
@@ -163,6 +233,24 @@ function ParentAuth() {
         )}
         {mode === 'signup' && (
           <p className="text-xs text-muted-foreground">We use your details only to process your uniform orders.</p>
+        )}
+        {mode === 'forgot' && (
+          <p className="text-xs text-muted-foreground">
+            Created your account with only a phone number?{' '}
+            <a
+              href={shopWhatsappLink(
+                schoolWhatsapp,
+                'Hello Ranchdale Academy, I need help accessing my parent uniform account.',
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-primary-deep underline"
+            >
+              <MessageCircle className="size-3.5" />
+              Message the school on WhatsApp
+            </a>
+            .
+          </p>
         )}
         {error && (
           <p role="alert" className="text-sm text-destructive">
@@ -249,13 +337,15 @@ function Profile({
     }
   }
 
+  const contactLabel = displayAccountContact(userEmail, phone || initialWhatsapp);
+
   return (
     <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="shop-label text-primary-deep">Parent account</p>
           <h1 className="mt-2 text-3xl">My account</h1>
-          {userEmail && <p className="mt-1 text-sm text-muted-foreground">{userEmail}</p>}
+          {contactLabel && <p className="mt-1 text-sm text-muted-foreground">{contactLabel}</p>}
         </div>
         <Button
           variant="ghost"
@@ -288,7 +378,10 @@ function Profile({
         onSubmit={async (e) => {
           e.preventDefault();
           await perform(async () => {
-            const parsed = parentProfileSchema.parse({ full_name: name, whatsapp: phone });
+            const parsed = parentProfileSchema.parse({
+              full_name: name,
+              whatsapp: normalizeZambianPhone(phone),
+            });
             return save({ data: parsed });
           });
         }}
@@ -296,13 +389,13 @@ function Profile({
         <Field label="Parent name">
           <Input required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
-        <Field label="WhatsApp number">
+        <Field label="Phone / WhatsApp number">
           <Input
             type="tel"
             placeholder="e.g. 0972235211"
             required
             value={phone}
-            onChange={(e) => setPhone(e.target.value.replace(/\s/g, ''))}
+            onChange={(e) => setPhone(e.target.value)}
           />
         </Field>
         <Button disabled={busy} className="sm:col-span-2 sm:justify-self-start">
